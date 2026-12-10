@@ -1071,6 +1071,16 @@ layout: compress
             place(16 + Math.random() * (maxX - 16), 16 + Math.random() * (maxY - 16));
           }
 
+          newsFloat.addEventListener("pointerenter", function () {
+            var rect = newsFloat.getBoundingClientRect();
+            newsFloat.style.transition = "none";
+            place(rect.left, rect.top);
+          });
+
+          newsFloat.addEventListener("pointerleave", function () {
+            newsFloat.style.removeProperty("transition");
+          });
+
           function dismiss() {
             if (moveTimer) window.clearInterval(moveTimer);
             try { window.sessionStorage.setItem(dismissedKey, "1"); } catch (error) {}
