@@ -89,8 +89,8 @@ publications:
     branch: edge-detectors
     title: "GTR: Gated Token Recurrence for Efficient Dense Prediction"
     authors: "Zhe Feng, Longfei Liu, Wei Liu, Kai Chen, Jiangang Kong, Wei Zhou, Yifeng Qian, Dexiong Chen, Xuanlong Yu, Xi Shen†"
-    venue: "arXiv"
-    year: "2026"
+    venue: "The 15th International Conference on Learning Representations (ICLR)"
+    year: "2027"
     image: "/images/research/gtr.png"
     links:
       - label: Project
@@ -356,6 +356,9 @@ publications:
     abstract: "Most 2D human pose estimation frameworks estimate keypoint confidence in an ad-hoc manner, using heuristics such as the maximum value of heatmaps. The confidence is part of the evaluation scheme, e.g., AP for the MSCOCO dataset, yet has been largely overlooked in the development of state-of-the-art methods. This paper takes the first steps in addressing miscalibration in pose estimation. From a calibration point of view, the confidence should be aligned with the pose accuracy. In practice, existing methods are poorly calibrated. We show, through theoretical analysis, why a miscalibration gap exists and how to narrow the gap. Simply predicting the instance size and adjusting the confidence function gives considerable AP improvements. Given the black-box nature of deep neural networks, however, it is not possible to fully close this gap with only closed-form adjustments. As such, we go one step further and learn network-specific adjustments by enforcing consistency between confidence and pose accuracy. Our proposed Calibrated ConfidenceNet (CCNet) is a light-weight post-hoc addition that improves AP by up to 1.4% on off-the-shelf pose estimation frameworks. Applied to the downstream task of mesh recovery, CCNet facilitates an additional 1.0mm decrease in 3D keypoint error."
 
 news:
+  - date: "12/2026"
+    text: "GTR is accepted at ICLR 2027."
+    url: "https://intellindust-ai-lab.github.io/projects/GTR/"
   - date: "12/2026"
     text: "H2-DETR: Hierarchical Hybrid Vision Transformer for Real-Time Object Detection is released on arXiv."
     url: "https://intellindust-ai-lab.github.io/projects/H2-DETR/"
