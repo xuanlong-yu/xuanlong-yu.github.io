@@ -9,11 +9,11 @@
 <link rel="canonical" href="https://xuanlong-yu.github.io/flash-nms/">
 <link rel="icon" href="symbol.svg">
 <link rel="stylesheet" href="report.css?v=epyc-4">
-<link rel="stylesheet" href="flash.css?v=epyc-4">
+<link rel="stylesheet" href="flash.css?v=table4-1">
 <link rel="preload" as="style" href="style.css?v=epyc-4">
 <script defer src="data.js?v=epyc-4"></script>
 <script defer src="metrics.js?v=epyc-4"></script>
-<script defer src="flash.js?v=epyc-4"></script>
+<script defer src="flash.js?v=table4-1"></script>
 <script defer src="demo-lang.js?v=epyc-4"></script>
 <script defer src="app.js?v=epyc-4"></script>
 <script defer src="dispatch.js?v=epyc-4"></script>
@@ -127,7 +127,21 @@
 <a class="workflow hardOnly" href="speedup.svg?v=epyc-4"><img src="speedup.svg?v=epyc-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
 <p class="note hardOnly" data-zh="柱高为五款 CPU 的单图平均延迟（µs），竖线表示最小值到最大值。两图使用相同的对数刻度。">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
 <p class="note linearOnly" data-zh="NMS-Bench 的线性 Soft-NMS 使用 IoU 阈值 0.70 和分数下限 0.08。">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
-<details class="explain" id="widths"><summary data-zh="桶宽消融 · 分数阈值与候选数量">Bin width ablation · score floors and candidate budgets</summary>
+<details class="explain" id="widths">
+<summary><span data-zh="表 4 · b 和 b/2 均达到 SOTA 级 CPU 延迟">Table 4 · State-of-the-art CPU latency with both b and b/2</span>
+<span class="widthClaim" data-zh="两档桶宽在 18 组对照中均快于 BOE-NMS 和 OpenCV。与每组更快的基线相比，b 和 b/2 的最小加速比分别为 1.57× 和 1.69×。">Both widths beat BOE-NMS and OpenCV in all 18 comparisons. Against the faster baseline in each setting, the minimum speedup is 1.57× for b and 1.69× for b/2.</span></summary>
+<div class="widthControls">
+<h3 id="widthATitle" data-zh="表 4(a) · 桶宽与延迟">Table 4(a) · Bin width and latency</h3>
+<label><span data-zh="输入布局">Layout</span> <select id="widthLayout" aria-controls="widthEffect"><option value="image">Shifted Boxes</option><option value="tag">Boxes + Class IDs</option></select></label>
+</div>
+<p class="note" data-zh="EPYC 7543 上的单图延迟。b 列给出默认桶宽的耗时，其他列为相对变化。负值表示加速，粗体标出每行最快的桶宽。">On EPYC 7543, b gives the default latency per image. Other widths show the percentage change from b. Negative values indicate speedups. Bold marks the fastest width.</p>
+<div class="sheet" id="widthEffect" role="region" aria-labelledby="widthATitle"></div>
+<p class="widthAP"><strong data-zh="YOLOE-26S 加入硬 NMS 后，LVIS Fixed AP 从 20.719 提升至 22.266（+1.547）。">Hard NMS raises YOLOE-26S LVIS Fixed AP from 20.719 to 22.266 (+1.547).</strong>
+<span data-zh="同一输入和布局下，四种桶宽的 NMS-Bench mAP 和 LVIS Fixed AP 均相同。">All four widths preserve NMS-Bench mAP and LVIS Fixed AP for each input and layout.</span></p>
+<h3 id="widthBTitle" data-zh="表 4(b) · 与每组最快基线的加速比">Table 4(b) · Speedup over the faster baseline</h3>
+<p class="note" data-zh="每行汇总 EPYC 7543、Apple M4 和 RK3588 上两种输入布局的六组结果。每组分别选取 BOE-NMS 和 OpenCV 中延迟较低者作为基线。Linear Soft-NMS 使用适配版 BOE-NMS。">Each range covers both layouts on EPYC 7543, Apple M4 and RK3588 in a separate study. Each comparison uses the faster of BOE-NMS and OpenCV. Linear Soft-NMS uses our BOE-NMS adaptation.</p>
+<div class="sheet" id="widthSpeedups" role="region" aria-labelledby="widthBTitle"></div>
+<div class="downloadRow"><a class="link" href="results/fixed/widths.csv" data-zh="三款 CPU 的桶宽数据 ↓">Three-CPU width sweep ↓</a><a class="link" href="results/fixed/summary.csv" data-zh="各基线的延迟 ↓">Baseline timings ↓</a></div>
 <h3 data-zh="EPYC · 分数阈值与桶宽">EPYC · Score floors and bin width</h3>
 <p class="note" data-zh="在 NMS-Bench 的两种布局中，硬 NMS 将 b 减半，未过滤时延迟降低 5.2–5.4%，阈值为 0.01 时降低约 2–3%。Linear Soft-NMS 的 6 组均为默认 b 最快。2b 在这 12 组中都慢于 b。">Halving b cuts hard NMS latency by 5.2–5.4% without filtering and about 2–3% at 0.01 across the two layouts. The default b wins all six Linear Soft-NMS comparisons. Doubling b is slower than b in all 12 NMS-Bench settings.</p>
 <a class="workflow" href="threshold-width.svg"><img src="threshold-width.svg" loading="lazy" alt="Latency relative to b for three score floors on NMS-Bench"></a>

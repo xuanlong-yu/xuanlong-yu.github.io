@@ -242,3 +242,59 @@ $('lang').onclick=()=>{
 };
 
 if(location.hash==='#widths') document.getElementById('widths').open=true;
+
+// Table 4(a) uses the matched EPYC timings. Changing layout leaves panel (b) fixed.
+function drawWidthEffect() {
+    const layout = $('widthLayout').value;
+    const rows = [];
+    const noFilter = t('无', 'None');
+    for (const [experiment, name] of [['ep-filter', 'Hard NMS'], ['u-ep-filter', 'Linear Soft-NMS']]) {
+        for (const floor of ['0', '0.005', '0.01']) {
+            rows.push([name, floor === '0' ? noFilter : floor, metrics[experiment]['sweep_'+floor+'_'+layout]]);
+        }
+    }
+    for (const [key, budget] of [['k30', t('全部', 'Full')], ['k10', '10k'], ['k5', '5k'], ['y26', '1k']]) {
+        const model = key === 'y26' ? 'YOLOE-26S' : 'YOLOE-v8-S';
+        rows.push([model, budget, metrics['ep-ovod']['sweep_'+key+'_'+layout]]);
+    }
+    grid('widthEffect', [t('规则 / 模型','Rule / model'), t('阈值 / K','Floor / K'), 'AP', 'b (µs)', 'b/2', 'b/4', '2b'],
+        rows.map(([name, setting, data]) => {
+            const {nominal, narrow, quarter, wide} = data.t[cpu0];
+            const values = [nominal, narrow, quarter, wide];
+            const cells = values.map((v, i) => {
+                const delta = 100 * (v / nominal - 1);
+                const display = i === 0 ? v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})
+                    : (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(1) + '%';
+                return v === Math.min(...values) ? '<strong>'+display+'</strong>' : display;
+            });
+            const ap = (name === 'YOLOE-26S' ? '20.719 → ' : '') + (data.map ?? data.fixed).toFixed(3);
+            return [name, setting, ap, ...cells];
+        }));
+}
+
+function drawWidthSpeedups() {
+    const studies = [
+        [t('NMS-Bench · Hard，无过滤','NMS-Bench · Hard, no filter'), 'widths', 'NMS', 'u-hard_', 'weighted'],
+        ['OVOD Bench · Hard', 'widths', 'OVOD', 'ovod-', 'ovod'],
+        ['NMS-Bench · Linear, 0.08', 'u-widths', 'NMS', 'u-', 'weighted']
+    ];
+    grid('widthSpeedups', [t('基准测试','Benchmark'), 'b', 'b/2'], studies.map(([task, study, dataset, base, input]) => {
+        const comparisons = ['image', 'tag'].flatMap(layout => {
+            const sweep = metrics[study]['sweep_'+dataset+'_'+layout].t;
+            const baselines = metrics[base+layout][input].t;
+            return Object.entries(sweep).map(([cpu, times]) => {
+                const {opencv, boe} = baselines[cpu];
+                return {times, reference: Math.min(opencv, boe)};
+            });
+        });
+        const ranges = ['nominal', 'narrow'].map(key => {
+            const ratios = comparisons.map(({times, reference}) => reference / times[key]);
+            return Math.min(...ratios).toFixed(2) + '–' + Math.max(...ratios).toFixed(2) + '×';
+        });
+        return [task, ...ranges];
+    }));
+}
+
+$('widthLayout').onchange = drawWidthEffect;
+drawWidthEffect();
+drawWidthSpeedups();
