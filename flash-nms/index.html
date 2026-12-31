@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash-NMS: Dynamic Center Binning for Fast Non-Maximum Suppression</title>
+<meta name="author" content="Xuanlong Yu, Xi Shen">
+<meta name="description" content="Explore dynamic center binning for hard NMS and linear Soft-NMS. Compare Flash-NMS with OpenCV and BOE-NMS on five CPUs.">
+<link rel="canonical" href="https://xuanlong-yu.github.io/flash-nms/">
+<link rel="icon" href="symbol.svg">
+<link rel="stylesheet" href="report.css?v=adaptive-grid-2">
+<link rel="stylesheet" href="flash.css?v=title-2">
+<link rel="preload" as="style" href="style.css?v=adaptive-grid-2">
+<script defer src="data.js?v=adaptive-grid-2"></script>
+<script defer src="metrics.js?v=summary-1"></script>
+<script defer src="flash.js?v=summary-1"></script>
+<script defer src="demo-lang.js?v=adaptive-grid-2"></script>
+<script defer src="app.js?v=adaptive-grid-2"></script>
+<script defer src="dispatch.js?v=adaptive-grid-2"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#top"><img src="symbol.svg" width="32" height="32" alt="">Flash-NMS</a>
+<div class="switch mode" id="mode" role="group" aria-label="NMS method">
+<button data-key="hard" aria-pressed="true">Hard NMS</button>
+<button data-key="linear" aria-pressed="false">Linear Soft-NMS</button>
+</div>
+<nav><a href="#demo" data-zh="演示">Demo</a><a href="#algorithm" data-zh="原理">Method</a><a href="#cpu" data-zh="五平台对比">Results</a><a href="#protocol" data-zh="复现">Reproduce</a></nav>
+<div class="options"><button class="lang" id="lang" data-zh="English">中文</button><a class="demo" href="#resources" data-zh="资源 ↓">Files ↓</a></div>
+</div></header>
+<main id="top">
+<p class="notice" role="status" id="notice" hidden></p>
+<div class="hero"><div class="wrap intro">
+<div class="lead">
+<div class="overline"><span></span> INTELLINDUST AI LAB &nbsp; / &nbsp; C++17</div>
+<h1>Flash<span>-NMS</span></h1>
+<div class="paperSubtitle">Dynamic Center Binning for Fast Non-Maximum Suppression</div>
+<div class="paperAuthors">Xuanlong Yu &nbsp;·&nbsp; Xi Shen</div>
+<p id="lead" aria-live="polite"></p>
+<div class="buttons"><a class="primary" href="#cpu" data-zh="浏览全部实验 ↓">Explore results ↓</a><a class="download" href="results/fixed/summary.csv" download data-zh="五平台总表 ↓">Summary CSV ↓</a></div>
+</div>
+<figure class="herofig">
+<figcaption><b>NMS-Bench <select id="layout" aria-label="NMS-Bench input"><option value="tag">Boxes + Class IDs</option><option value="image">Shifted Boxes</option><option value="group">Class</option></select></b><span>AMD EPYC 7543</span></figcaption>
+<div class="pairpick"><select id="example" aria-label="Workload"></select><select aria-label="Metric" id="metric"><option value="t" data-zh="延迟 · μs/图">Latency · μs/image</option><option value="f" data-zh="估算 FLOPs/图">Est. FLOPs/image</option><option value="heap" data-zh="平均堆峰值 · KiB">Mean peak heap · KiB</option></select></div>
+<div id="bars" aria-live="polite"></div><div class="shared" id="shared"></div><small id="scope"></small>
+</figure></div>
+<div class="wrap facts">
+<div><b>5</b><span data-zh="CPU 平台">CPU platforms</span></div>
+<div><b>273,100</b><span data-zh="图像与模型组合">Image–model pairs</span></div>
+<div><b id="kept"></b><span data-zh="保留结果">Selections</span></div>
+<div><b>0</b><span data-zh="与对齐参考结果不一致">Aligned mismatches</span></div>
+</div></div>
+<div class="wrap">
+<section id="demo" aria-labelledby="demoTitle">
+<div class="demoHeading">
+<h2 id="demoTitle" data-zh="NMS 逐轮选框">NMS, step by step</h2>
+<div class="demoParams" id="compactParams">
+<span data-zh="IoU 阈值 0.65">IoU threshold 0.65</span>
+<span data-zh="Soft 分数下限 0.01">Score floor 0.01</span>
+<button id="help" data-icon="help" title="Playback controls" aria-label="Playback controls" data-zh-label="操作说明"></button>
+</div>
+</div>
+<div class="switch hardOnly" role="group" id="demoType" aria-label="Index demonstration">
+<button data-key="compact" aria-pressed="true" data-zh="候选框索引 · 48 框">48 boxes · Candidates</button>
+<button data-key="wide" aria-pressed="false" data-zh="保留框索引 · 6 框">6 boxes · Kept boxes</button>
+</div>
+<div id="compactDemo">
+<p data-zh="同一组 48 个框，使用同一套几何规则分桶。红橙色标记当前受影响的框。Hard 删除冲突框，Linear 降分后更新槽内最高分。">Both algorithms build the same grid for these 48 boxes. Hard NMS removes conflicts. Linear Soft-NMS lowers scores and updates the affected slot maxima.</p>
+<nms-player></nms-player>
+</div>
+<div id="wideDemo" hidden>
+<p data-zh="六个框已按分数排序，类别偏移为 76,800。平均搜索直径 41.21 小于估计间距 12,816，所以只索引保留框。先查当前槽，命中即停。">Six ranked boxes span two classes separated by 76,800 pixels. The mean search diameter (41.21) is below the estimated spacing (12,816), so Hard NMS indexes survivors. It checks the home slot first.</p>
+<div class="widePanel">
+<div class="wideSteps" id="wideSteps" role="group" aria-label="Inspect candidate"></div>
+<div class="wideBody">
+<figure id="wideGraph"></figure>
+<div id="wideDecision" aria-live="polite"><div id="wideStep"></div><h3 id="wideTitle"></h3><p id="wideMessage"></p>
+<div class="wideResult"><span data-zh="已保留">Kept so far</span><b id="wideKept"></b></div>
+</div>
+</div>
+<div class="wideNav">
+<button id="widePrev" data-zh="← 上一步">← Previous</button>
+<button id="wideReset" data-zh="重新开始">Restart</button>
+<button id="wideNext" data-zh="下一步 →">Next →</button>
+</div></div>
+</div>
+</section>
+<section id="algorithm">
+<div class="tag">01 &nbsp; / &nbsp; ALGORITHM</div>
+<h2 id="algorithmTitle" data-zh="从候选框到保留框">From candidates to retained boxes</h2>
+<div class="routes hardOnly">
+<div><h3 data-zh="索引候选框">Index the candidates</h3>
+<p data-zh="先按横向中心分桶，逐轮选出最高分框，再在附近桶内抑制重叠框。正分数、稳定同分顺序的 FP32 输入可根据各槽最大值选框，其他输入使用排序下标。">Group candidates by horizontal center. Pick the highest score and suppress overlaps in nearby bins. Positive FP32 scores with stable ties can use slot maxima. Other inputs use sorted indices.</p></div>
+<div><h3 data-zh="索引已保留框">Index only kept boxes</h3>
+<p data-zh="按已有的稳定分数顺序处理候选框。只查附近已保留框，遇到 IoU 超过阈值的框就拒绝当前候选，否则将它加入索引。">Read candidates in their existing stable score order. Check nearby kept boxes. Reject a candidate on the first IoU above the threshold, or add it to the index.</p></div>
+</div>
+<p class="note hardOnly" data-zh="分数已按稳定顺序排列且 W &lt; p 时，先查已保留框。其他输入和 Rect2d 兼容模式使用候选框索引。">Ranked inputs with stable ties and W &lt; p use the kept index. Other inputs and Rect2d compatibility use the live index.</p>
+<p class="note linearOnly" data-zh="降分会改变下一轮顺序，因此 Linear 始终索引活跃框。先按分数下限筛选，再用剩余框计算间距和搜索直径。">Decay can change the next winner. Linear always indexes live boxes and computes the grid after applying the score floor.</p>
+<details class="explain" open><summary data-zh="查看中心窗口 · 拖动 IoU 阈值">Explore the center window and adjust the IoU threshold</summary><div class="method">
+<figure class="diagram"><figcaption><b data-zh="横向中心窗口">Center window</b><span id="visit"></span></figcaption>
+<svg id="geometry" viewBox="0 0 512 238" role="img" aria-label="Center window and candidate centers"></svg>
+<label for="threshold"><span data-zh="IoU 阈值">IoU threshold</span><input id="threshold" type="range" min="50" max="95" value="70" step="1"><output id="thresholdVal" for="threshold">0.70</output></label>
+<div id="gridReadout" aria-live="polite"></div>
+<p class="note" data-zh="示例中 12 个框按分数排序，宽度均为 80。移动滑块可重算桶宽、槽数和搜索方向。蓝色是访问范围，绿色是待测中心。">Twelve ranked boxes have width 80. Move the slider to recompute width, slots and direction. Blue marks visited slots and green marks centers to test.</p>
+</figure>
+<ol>
+<li><h3 data-zh="按中心位置入桶">Index centers</h3><p data-zh="以左右端点之和表示两倍中心，保留奇数宽度的半像素。每次选框最多访问每个槽位一次。">Use the sum of the left and right edges to preserve half pixels. Scan each ring slot at most once per selection.</p></li>
+<li><h3 data-zh="按分数选框，缩小搜索范围">Bound the search</h3><p data-zh="横向投影的 IoU 给出二维 IoU 的上界。当前框宽为 w、阈值为 t 时，可能超过阈值的框必须满足下式。">Horizontal projection IoU bounds 2D IoU. For a selected box of width w and a threshold t, an IoU above the threshold requires the following inequality.</p><code>2 |cₓ(A) − cₓ(B)| &lt; w (1 − t) / t</code></li>
+<li id="decision"><h3 data-zh="用精确 IoU 判断">Apply exact greedy suppression</h3><p data-zh="窗口向外放宽，只有 IoU 严格大于阈值才抑制。返回按贪心顺序排列的原始下标。">Pad the interval outwards. Suppress only when IoU strictly exceeds the threshold. Return original indices in greedy order.</p></li>
+</ol>
+</div>
+</details>
+<div class="idCase">
+<div><div class="tag">DIRECT IDs</div><h3 data-zh="保留相同位置的不同类别">Keep different classes at the same location</h3>
+<p data-zh="A 和 B 的 IoU 为 0.80，阈值为 0.70。更改 B 的类别，查看输出。">A and B overlap at IoU 0.80. Change B’s class at a threshold of 0.70.</p>
+<label><input id="sameClass" type="checkbox" checked> <span data-zh="A 和 B 同类">A and B share a class</span></label></div>
+<div><code id="idApi">flash::batched_nms(rows, labels, 0.7f)</code><strong id="idOrder" aria-live="polite"></strong><p id="idReason"></p></div></div>
+<h3 data-zh="全局选择，局部搜索">Global selection and local search</h3>
+<a class="workflow" href="flash-nms.svg?v=title-1"><img src="flash-nms.svg?v=title-1" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
+<p class="note hardOnly" data-zh="Hard 和 Linear 共用中心分桶和标签寻址。已排序的多类 Hard 可以只搜索已保留的框。">Hard and Linear share center bins and label lookup. Ranked multiclass hard NMS can search only earlier winners.</p>
+</section>
+<section id="cpu" aria-labelledby="cpuTitle">
+<div class="tag">02 &nbsp; / &nbsp; RESULTS</div>
+<h2 id="cpuTitle" data-zh="同一输入，五个平台">One input, five CPUs</h2>
+<p data-zh="选择实验和输入查看每种方法。每图延迟取各轮平均值的中位数。FLOPs 由独立计数程序估算，各平台共用。">Choose an experiment and an input. Latency is the median of pass means per image. FLOPs are estimated in a separate replay and shared across CPUs.</p>
+<a class="workflow hardOnly" href="speedup.svg?v=teal-4"><img src="speedup.svg?v=teal-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
+<p class="note hardOnly" data-zh="柱高为五款 CPU 的单图平均延迟（µs），竖线表示最小值到最大值。两图使用相同的对数刻度。">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
+<p class="note linearOnly" data-zh="NMS-Bench 的线性 Soft-NMS 使用 IoU 阈值 0.70 和分数下限 0.08。">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
+<div class="filters">
+<label><span data-zh="实验">Experiment</span><select id="experiment"></select></label>
+<label><span data-zh="输入">Input</span><select id="workload"></select></label>
+<label><span data-zh="处理器">CPU</span><select id="processor"></select></label>
+</div>
+<div id="stats" aria-live="polite"></div>
+<div id="ranking"></div>
+<p class="finding" id="finding"></p>
+<p class="note" id="context"></p>
+<details class="explain" open><summary data-zh="各平台延迟 · μs/图">Latency by CPU · μs/image</summary><div class="sheet" id="compare"></div></details>
+<details class="explain"><summary data-zh="当前处理器的全部输入 · μs/图">All inputs on this CPU · μs/image</summary><div class="sheet" id="allinputs"></div></details>
+<div class="downloadRow"><a class="link" href="results/fixed/accuracy.csv" download data-zh="精度 ↓">AP ↓</a><a class="link" href="results/fixed/summary.csv" download data-zh="五平台总表 ↓">All CPUs ↓</a><a id="csv" class="link" download>CSV ↓</a><a class="link" id="permalink" data-zh="当前视图链接 ↗">Link to this view ↗</a></div>
+</section>
+<section id="protocol"><div class="tag">03 &nbsp; / &nbsp; PROTOCOL</div>
+<h2 data-zh="如何选择调用方式">Which interface should I use?</h2>
+<div class="guideGrid">
+<div><h3>Boxes + Class IDs</h3><p data-zh="两种规则都支持类别 ID。在 EPYC 上，NMS-Bench 的单图平均堆峰值为 Hard 23.03 KiB、Linear 2.03 KiB。YOLOE-v8-S 全量输入仍以拆类更省内存。">Both rules accept class IDs. Mean peak heap on EPYC is 23.03 KiB for Hard and 2.03 KiB for Linear on NMS-Bench. Splitting still uses less memory on full YOLOE-v8-S inputs.</p></div>
+<div><h3>Shifted Boxes / Class</h3><p data-zh="Shifted Boxes 一次处理整图，Class 按类别拆分后合并。NMS-Bench 和 YOLOE-v8-S 两种布局都保留原偏移。需要复现偏移坐标的舍入时使用原布局。">Shifted Boxes uses one call. Class splits by label and merges outputs. Both keep the original offsets on NMS-Bench and YOLOE-v8-S. Preserve those coordinates to reproduce offset rounding.</p></div>
+<div><h3>Linear Soft-NMS</h3><p data-zh="传入整数矩形、分数和标签。只对同类框降分。每轮按全局最高分选框，同分时按原始行号排序。">Supply integer rectangles, scores and IDs. Decay applies within each class. Each step selects the global maximum, breaking ties by the original row index.</p></div>
+</div>
+<p class="note" data-zh="计时从缓存的候选框开始，每张图使用单线程，不含推理、磁盘读取和验证。标量 FLOPs 不含整数运算、排序、分支或访存，无法直接推断功耗或能耗。">We replay cached predictions on one thread per image, excluding inference, I/O and validation. Scalar FLOP estimates omit integer arithmetic, sorting, branches and memory traffic. They do not measure power or energy.</p>
+<div class="downloadRow" id="resources"><a class="link" href="summaries.zip" download data-zh="下载汇总 CSV 和指标说明 ↓">Download summary CSVs and definitions ↓</a></div>
+<p class="note" data-zh="以下 GitHub 链接需要相应的仓库访问权限。">The following GitHub links require repository access.</p>
+<div class="downloadRow"><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" data-zh="代码 ↗">Code ↗</a><a class="link" href="https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference/blob/main/main.pdf" data-zh="论文 PDF ↗">Paper PDF ↗</a><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS/blob/main/LICENSE.md" data-zh="许可协议 ↗">License ↗</a>
+</div></section>
+<section id="references"><div class="tag">04 &nbsp; / &nbsp; REFERENCES</div>
+<h2 data-zh="参考文献">References</h2>
+<div class="papers">
+<p><b>BOE-NMS</b><br><a class="link" href="https://doi.org/10.52202/079017-3876">Accelerating Non-Maximum Suppression: A Graph Theory Perspective ↗</a><br>King-Siong Si et al. · NeurIPS 2024</p>
+<p><b data-zh="YOLOv8 官方发布">YOLOv8 official release</b><br><a class="link" href="https://docs.ultralytics.com/models/yolov8/#citations-and-acknowledgments">Ultralytics YOLOv8 ↗</a><br>Glenn Jocher, Ayush Chaurasia, Jing Qiu · 2023</p>
+<p><b>Linear Soft-NMS</b><br><a class="link" href="https://arxiv.org/abs/1704.04503">Soft-NMS – Improving Object Detection With One Line of Code ↗</a><br>Navaneeth Bodla et al. · ICCV 2017</p>
+<p><b>YOLOE</b><br><a class="link" href="https://github.com/THU-MIG/YOLOE/tree/40cd606cabdbe2b566d6f14a6b162c89206e9a1b">YOLOE · Real-Time Seeing Anything ↗</a><br>THU-MIG · 2025 · <a class="link" href="https://arxiv.org/pdf/2503.07465#page=5" data-zh="论文第 5 页 ↗">Paper, p. 5 ↗</a> · <a class="link" href="https://github.com/THU-MIG/yoloe/blob/40cd606cabdbe2b566d6f14a6b162c89206e9a1b/ultralytics/engine/validator.py#L92-L93" data-zh="验证代码 ↗">Validator ↗</a></p>
+<a class="link" href="references.bib" data-zh="查看 BibTeX ↗">View BibTeX ↗</a></div></section>
+<footer><span>Flash-NMS</span><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/dcc0ac74ac8b95dc1939804acce0317d-Paper-Conference.pdf" data-zh="BOE-NMS 原论文 ↗">BOE-NMS paper ↗</a><a href="https://github.com/Yuri3-xr/NMS-Bench/tree/00f60fb01df23e16d7c6fc1f1336fcc66b8a2fa5">NMS-Bench ↗</a><a href="#demo" data-zh="Hard 与 Soft 逐轮演示">Hard vs. Soft demo</a><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+</div></main></body></html>
