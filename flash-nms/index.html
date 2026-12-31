@@ -8,15 +8,15 @@
 <meta name="description" content="Explore dynamic center binning for hard NMS and linear Soft-NMS. Compare Flash-NMS with OpenCV and BOE-NMS on five CPUs.">
 <link rel="canonical" href="https://xuanlong-yu.github.io/flash-nms/">
 <link rel="icon" href="symbol.svg">
-<link rel="stylesheet" href="report.css?v=width-study-2">
-<link rel="stylesheet" href="flash.css?v=width-study-2">
-<link rel="preload" as="style" href="style.css?v=width-study-2">
-<script defer src="data.js?v=width-study-2"></script>
-<script defer src="metrics.js?v=width-study-2"></script>
-<script defer src="flash.js?v=width-study-2"></script>
-<script defer src="demo-lang.js?v=width-study-2"></script>
-<script defer src="app.js?v=width-study-2"></script>
-<script defer src="dispatch.js?v=width-study-2"></script>
+<link rel="stylesheet" href="report.css?v=epyc-4">
+<link rel="stylesheet" href="flash.css?v=epyc-4">
+<link rel="preload" as="style" href="style.css?v=epyc-4">
+<script defer src="data.js?v=epyc-4"></script>
+<script defer src="metrics.js?v=epyc-4"></script>
+<script defer src="flash.js?v=epyc-4"></script>
+<script defer src="demo-lang.js?v=epyc-4"></script>
+<script defer src="app.js?v=epyc-4"></script>
+<script defer src="dispatch.js?v=epyc-4"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -117,22 +117,45 @@
 <label><input id="sameClass" type="checkbox" checked> <span data-zh="A 和 B 同类">A and B share a class</span></label></div>
 <div><code id="idApi">flash::batched_nms(rows, labels, 0.7f)</code><strong id="idOrder" aria-live="polite"></strong><p id="idReason"></p></div></div>
 <h3 data-zh="全局选择，局部搜索">Global selection and local search</h3>
-<a class="workflow" href="flash-nms.svg?v=width-study-2"><img src="flash-nms.svg?v=width-study-2" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
+<a class="workflow" href="flash-nms.svg?v=epyc-4"><img src="flash-nms.svg?v=epyc-4" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
 <p class="note hardOnly" data-zh="Hard 和 Linear 共用中心分桶和标签寻址。已排序的多类 Hard 可以只搜索已保留的框。">Hard and Linear share center bins and label lookup. Ranked multiclass hard NMS can search only earlier winners.</p>
 </section>
 <section id="cpu" aria-labelledby="cpuTitle">
 <div class="tag">02 &nbsp; / &nbsp; RESULTS</div>
 <h2 id="cpuTitle" data-zh="同一输入，五个平台">One input, five CPUs</h2>
 <p data-zh="选择实验和输入查看每种方法。每图延迟取各轮平均值的中位数。FLOPs 由独立计数程序估算，各平台共用。">Choose an experiment and an input. Latency is the median of pass means per image. FLOPs are estimated in a separate replay and shared across CPUs.</p>
-<a class="workflow hardOnly" href="speedup.svg?v=width-study-2"><img src="speedup.svg?v=width-study-2" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
+<a class="workflow hardOnly" href="speedup.svg?v=epyc-4"><img src="speedup.svg?v=epyc-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
 <p class="note hardOnly" data-zh="柱高为五款 CPU 的单图平均延迟（µs），竖线表示最小值到最大值。两图使用相同的对数刻度。">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
 <p class="note linearOnly" data-zh="NMS-Bench 的线性 Soft-NMS 使用 IoU 阈值 0.70 和分数下限 0.08。">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
-<details class="explain" id="widths"><summary data-zh="桶宽消融 · 三款 CPU、两种输入布局">Bin width ablation · three CPUs and two layouts</summary>
+<details class="explain" id="widths"><summary data-zh="桶宽消融 · 分数阈值与候选数量">Bin width ablation · score floors and candidate budgets</summary>
+<h3 data-zh="EPYC · 分数阈值与桶宽">EPYC · Score floors and bin width</h3>
+<p class="note" data-zh="在 NMS-Bench 的两种布局中，硬 NMS 将 b 减半，未过滤时延迟降低 5.2–5.4%，阈值为 0.01 时降低约 2–3%。Linear Soft-NMS 的 6 组均为默认 b 最快。2b 在这 12 组中都慢于 b。">Halving b cuts hard NMS latency by 5.2–5.4% without filtering and about 2–3% at 0.01 across the two layouts. The default b wins all six Linear Soft-NMS comparisons. Doubling b is slower than b in all 12 NMS-Bench settings.</p>
+<a class="workflow" href="threshold-width.svg"><img src="threshold-width.svg" loading="lazy" alt="Latency relative to b for three score floors on NMS-Bench"></a>
+<p class="note" data-zh="NMS 后的 mAP 对 18 组等权平均。同一布局、同一阈值下，四档桶宽的选择顺序和分数完全相同。Linear Soft-NMS 在分数衰减后也应用同一下限。">Post-NMS mAP weights the 18 workloads equally. Within each layout and floor, all four widths preserve ordered selections and scores. Linear Soft-NMS reapplies the floor after score decay.</p>
+<div class="sheet"><table><thead><tr><th>mAP</th><th data-zh="不额外过滤">No filter</th><th>0.005</th><th>0.01</th></tr></thead><tbody>
+<tr><th scope="row">Hard NMS</th><td>40.102</td><td>39.998</td><td>39.873</td></tr>
+<tr><th scope="row">Linear Soft-NMS</th><td>40.094</td><td>39.981</td><td>39.862</td></tr>
+</tbody></table></div>
+<a class="link" href="results/fixed/threshold-width.csv" data-zh="四档桶宽的延迟与资源 ↓">Latency and resources ↓</a>
+<a class="link" href="results/fixed/threshold-accuracy.csv" data-zh="逐项精度 ↓">Accuracy by workload ↓</a>
+<h3 data-zh="EPYC · OVOD 候选数量">EPYC · OVOD candidate budgets</h3>
+<p class="note" data-zh="YOLOE-v8-S 在默认 b 下保留 Top 5k，Fixed AP 仅降 0.012 点，后处理耗时减少约 88%。此时改用 b/2 每图再节省不到 2 μs。下表包括筛选、布局转换、NMS 和索引还原，单位为 μs/图。">With the default b, Top 5k saves about 88% of YOLOE-v8-S post-processing time at a cost of 0.012 Fixed AP. Halving b then saves less than 2 μs per image. Times below include selection, layout preparation, NMS and index mapping in μs/image.</p>
+<div class="sheet"><table><thead><tr><th data-zh="布局">Layout</th><th>Top K</th><th>Fixed AP</th><th>b</th><th>b/2</th><th>b/4</th><th>2b</th></tr></thead><tbody>
+<tr><th scope="row">Shifted Boxes</th><td>5k</td><td>20.948</td><td>172.9</td><td>172.2</td><td>177.7</td><td>185.1</td></tr>
+<tr><th scope="row">Shifted Boxes</th><td>10k</td><td>20.960</td><td>368.5</td><td>362.2</td><td>369.7</td><td>405.6</td></tr>
+<tr><th scope="row">Shifted Boxes</th><td>Full</td><td>20.960</td><td>1,403.7</td><td>1,354.6</td><td>1,376.1</td><td>1,611.4</td></tr>
+<tr><th scope="row">Boxes + Class IDs</th><td>5k</td><td>20.956</td><td>178.8</td><td>176.9</td><td>182.0</td><td>188.2</td></tr>
+<tr><th scope="row">Boxes + Class IDs</th><td>10k</td><td>20.967</td><td>386.6</td><td>374.8</td><td>379.8</td><td>416.1</td></tr>
+<tr><th scope="row">Boxes + Class IDs</th><td>Full</td><td>20.967</td><td>1,476.6</td><td>1,393.5</td><td>1,398.4</td><td>1,651.6</td></tr>
+</tbody></table></div>
+<p class="note" data-zh="YOLOE-26S 是一个例外。单计 NMS，2b 在 Shifted Boxes 上比 b 快 5.0%，在 Boxes + Class IDs 上慢 0.7%。">YOLOE-26S is an exception. For NMS alone, 2b beats b by 5.0% with Shifted Boxes and trails b by 0.7% with Boxes + Class IDs.</p>
+<a class="link" href="results/fixed/ovod-width.csv" data-zh="OVOD 四档桶宽与后处理时间 ↓">OVOD NMS and post-processing timings ↓</a>
+<h3 data-zh="独立对照 · 三款 CPU，b 至 b/8">Separate study · Three CPUs, b through b/8</h3>
 <p class="note" data-zh="12 组硬 NMS 对比中，半宽有 8 组最快，另外 4 组与最快值相差不到 1.7%。6 组 Linear Soft-NMS 都是原宽最快。两种算法都保留几何默认宽度 b。12 组硬 NMS 中，b、b/2 和 b/4 均快于主实验中的 BOE-NMS 和 OpenCV。">Half width wins eight of twelve hard NMS comparisons and stays within 1.7% of the fastest width in the other four. Linear Soft-NMS favors the reference width in all six comparisons. Both rules retain the geometric default b. In the 12 hard NMS comparisons, b, b/2 and b/4 all beat the separately timed BOE-NMS and OpenCV baselines.</p>
 <a class="workflow" href="bin-width.svg"><img src="bin-width.svg" loading="lazy" alt="Latency relative to the uniform model across four widths"></a>
 <p class="note" data-zh="与 Linear Soft-NMS 一样，硬 NMS 也采用 0.08 的分数下限后，平均每图候选从 1,005 减少到 87。半宽的优势在 EPYC 上缩小，在 M4 上反转。">Applying the same 0.08 score floor as Linear Soft-NMS reduces the hard NMS input from 1,005 to 87 candidates per image on average. The half-width advantage shrinks on EPYC and reverses on M4.</p>
 <a class="workflow" href="score-floor.svg"><img src="score-floor.svg" loading="lazy" alt="Half-width latency with and without the 0.08 score floor"></a>
-<p class="note" data-zh="硬 NMS 后的 mAP 按工作负载等权平均。两种布局保留三位小数后相同。主实验使用原始输入，0.01 只补测精度。">Post-NMS mAP gives each workload equal weight. Both layouts agree to three decimals. The main comparison uses the original input. We report only accuracy for 0.01.</p>
+<p class="note" data-zh="硬 NMS 后的 mAP 按工作负载等权平均。两种布局保留三位小数后相同。主实验使用原始输入。">Post-NMS mAP gives each workload equal weight. Both layouts agree to three decimals. The main comparison uses the original input.</p>
 <div class="sheet"><table><thead><tr><th data-zh="工作负载">Workloads</th><th data-zh="原始输入">Original</th><th>0.01</th><th>0.08</th></tr></thead><tbody>
 <tr><th scope="row">COCO (13)</th><td>44.083</td><td>43.934</td><td>42.794</td></tr>
 <tr><th scope="row">Open Images (5)</th><td>29.752</td><td>29.315</td><td>26.531</td></tr>

@@ -45,6 +45,9 @@ const tasks={
     'deim-tag':'OV-DEIM · Boxes + Class IDs','deim-image':'OV-DEIM · Shifted Boxes','deim-class':'OV-DEIM · Class',
     other:t('其他应用 · 8 组','Other applications · 8 settings'),
     'a-hard':t('消融 · Hard 网格','Ablation · Hard grid'),
+    'ep-filter':t('EPYC · Hard · 分数与桶宽','EPYC · Hard · Score floor and width'),
+    'u-ep-filter':t('EPYC · Linear · 分数与桶宽','EPYC · Linear · Score floor and width'),
+    'ep-ovod':t('EPYC · OVOD · 候选数与桶宽','EPYC · OVOD · Budget and width'),
     'widths':t('消融 · Hard 桶宽','Ablation · Hard NMS widths'),
     'u-widths':t('消融 · Linear 桶宽','Ablation · Linear widths'),
     'floors':t('消融 · Hard 分数下限','Ablation · Hard NMS score floor'),
@@ -63,8 +66,8 @@ function nameOf(tag){
     if(inputs[tag])return inputs[tag];
     if(tag.startsWith('sweep_')){
         const [,kind,layout]=tag.split('_');
-        const group=kind==='OVOD'?'OVOD Bench':kind==='NMS'?'NMS-Bench':
-          (kind==='0'?t('不额外过滤','No extra filter'):t('分数 ≥ ','Score ≥ ')+kind);
+        const group=inputs[kind]|| (kind==='OVOD'?'OVOD Bench':kind==='NMS'?'NMS-Bench':
+          (kind==='0'?t('不额外过滤','No extra filter'):t('分数 ≥ ','Score ≥ ')+kind));
         return group+' · '+(layout==='image'?'Shifted Boxes':'Boxes + Class IDs');
     }
     if(tag.startsWith('cocoh2'))return 'H2-DETR-'+tag[6].toUpperCase()+' · '+(tag.split('_q')[1]||300);
@@ -123,6 +126,10 @@ function note(k,tag){
             tag.startsWith('fcos')?'VisDrone test-dev. ':tag==='face'?'WIDER FACE (Hard). ':'DOTA-v1.0 test. ';
         return data+' '+contexts.other;
     }
+    if(k.endsWith('ep-filter'))return t('IoU 阈值为 0.70。计时前按分数过滤。Linear Soft-NMS 在分数衰减后也应用同一下限。延迟按图加权，mAP 为 18 组等权平均。','IoU 0.70. Filter before timing. Linear Soft-NMS reapplies the floor after decay. Latency weights images equally and mAP weights all 18 workloads equally.');
+    if(k==='ep-ovod')return t('LVIS minival 上的硬 NMS。表中仅计 NMS。','Hard NMS on LVIS minival. The table times NMS alone.')+
+        (metrics[k][tag].total?t(' 含候选筛选、布局转换和索引还原的耗时（μs/图） ',' Including selection, layout preparation and index mapping (μs/image) ')+
+        Object.entries(metrics[k][tag].total).map(([key,v])=>label(key)+' '+time(v)).join(' · '):t(' YOLOE-26S 的 IoU 阈值为 0.85。偏移布局计入有效性检查，显式 ID 布局在计时前检查。',' YOLOE-26S uses IoU 0.85. The shifted path includes validity checks. The explicit-ID path receives valid rows.'));
     if(k==='floors')return t('硬 NMS，仅在计时前筛选得分。每档阈值内比较桶宽，IoU 阈值固定为 0.70。0.08 下，COCO / Open Images 的平均 mAP 分别降低 1.29 / 3.22 点。','Hard NMS at IoU 0.70. Filter scores before timing and compare widths within each score floor. At 0.08, mean post-NMS mAP drops by 1.29 points on COCO and 3.22 points on Open Images.');
     if(k.endsWith('widths'))return t('b 由均匀间距估计。固定槽数和搜索策略，轮换四种宽度，取四轮延迟中位数。','The uniform model gives b. We rotate four widths with fixed slots and search policy, then take median latency over four passes.');
     if(k==='a-hard')return t('b 为几何默认值，单独改变桶宽或槽数。','The geometric default is b. Only one of width or slot count changes at a time.');
@@ -158,7 +165,7 @@ function draw(){
     const stats=[number(d.n)+t(' 张图',' images')];
     if(d.rows!=null)stats.push((d.rows/d.n).toFixed(1)+t(' 个候选/图',' candidates/image'));
     if(d.kept!=null)stats.push(number(d.kept)+t(' 保留',' kept'));
-    if(d.map!=null)stats.push((tag==='face'?'Hard AP ':'AP ')+d.map.toFixed(3));
+    if(d.map!=null)stats.push((tag==='face'?'Hard AP ':k.endsWith('ep-filter')?'mAP ':'AP ')+d.map.toFixed(3));
     if(d.app)stats.push('AP '+d.app);
     if(d.fixed!=null)stats.push('Fixed AP '+d.fixed.toFixed(3));
     $('stats').textContent=stats.join('   ·   ');
@@ -171,14 +178,15 @@ function draw(){
         return label(candidate,k)+' / '+label(base,k)+'   '+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%';
     };
     const candidate=costs.flash!=null?'flash':costs.direct!=null?'direct':costs.candidate!=null?'candidate':costs.nominal!=null?'nominal':'adaptive';
-    const bases=costs.eighth!=null?['narrow','quarter','eighth']:costs.opencv!=null?['opencv','boe']:costs.split!=null?['split']:methods.filter(m=>m!==candidate).slice(-2);
-    $('finding').textContent=t('相对延迟变化  ','Latency change   ')+bases.map(base=>costs.eighth!=null?change(candidate,base):change(base,candidate)).join('   ·   ');
+    const matched=costs.wide!=null&&costs.quarter!=null;
+    const bases=matched?['narrow','quarter','wide']:costs.eighth!=null?['narrow','quarter','eighth']:costs.opencv!=null?['opencv','boe']:costs.split!=null?['split']:methods.filter(m=>m!==candidate).slice(-2);
+    $('finding').textContent=t('相对延迟变化  ','Latency change   ')+bases.map(base=>matched||costs.eighth!=null?change(candidate,base):change(base,candidate)).join('   ·   ');
     $('context').textContent=note(k,tag)+(heap?t(' 内存为 EPYC 独立测量的单图 C++ 堆分配峰值均值，含新分配的输出，不含输入缓存。',' EPYC mean per-image peak of live C++ heap allocations, including new outputs and excluding preloaded inputs.'): '');
     const series=(key,r)=>[key,...methods.map(m=>r?.[m]!=null?time(r[m]):'—')];
     grid('compare',['CPU',...methods.map(m=>label(m,k))],Object.entries(d.t).map(([c,r])=>series(c,r)));
     const columns=[...new Set(Object.values(items).flatMap(entry=>Object.keys(entry.f)))];
     grid('allinputs',[t('输入','Input'),...columns.map(m=>label(m,k))],order(items).map(tag=>[nameOf(tag),...columns.map(m=>items[tag].t[cpu]?.[m]!=null?time(items[tag].t[cpu][m]):'—')]));
-    const file=k.endsWith('widths')?'widths':k==='floors'?'score-floor':k==='a-hard'?'ablation':'summary';
+    const file=k==='ep-ovod'?'ovod-width':k.endsWith('ep-filter')?'threshold-width':k.endsWith('widths')?'widths':k==='floors'?'score-floor':k==='a-hard'?'ablation':'summary';
     $('csv').href='results/fixed/'+file+'.csv';
     $('permalink').href=view().href;
 }
@@ -232,3 +240,5 @@ $('lang').onclick=()=>{
     }
     location.href=url.href;
 };
+
+if(location.hash==='#widths') document.getElementById('widths').open=true;
