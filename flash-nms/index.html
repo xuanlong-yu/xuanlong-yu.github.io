@@ -9,206 +9,220 @@
 <link rel="canonical" href="https://xuanlong-yu.github.io/flash-nms/">
 <link rel="icon" href="symbol.svg">
 <link rel="stylesheet" href="report.css?v=epyc-4">
-<link rel="stylesheet" href="flash.css?v=table4-1">
-<link rel="preload" as="style" href="style.css?v=epyc-4">
+<link rel="stylesheet" href="flash.css?v=lang-1">
+<link rel="preload" as="style" href="style.css?v=lang-1">
 <script defer src="data.js?v=epyc-4"></script>
 <script defer src="metrics.js?v=epyc-4"></script>
-<script defer src="flash.js?v=table4-1"></script>
-<script defer src="demo-lang.js?v=epyc-4"></script>
-<script defer src="app.js?v=epyc-4"></script>
-<script defer src="dispatch.js?v=epyc-4"></script>
+<script defer src="locales.js?v=lang-1"></script>
+<script defer src="flash.js?v=lang-1"></script>
+<script defer src="app.js?v=lang-1"></script>
+<script defer src="dispatch.js?v=lang-1"></script>
 </head>
 <body>
 <header><div class="wrap top">
 <a class="brand" href="#top"><img src="symbol.svg" width="32" height="32" alt="">Flash-NMS</a>
-<div class="switch mode" id="mode" role="group" aria-label="NMS method">
+<div class="switch mode" id="mode" role="group" aria-label="NMS method" data-label-key="mode">
 <button data-key="hard" aria-pressed="true">Hard NMS</button>
 <button data-key="linear" aria-pressed="false">Linear Soft-NMS</button>
 </div>
-<nav><a href="#demo" data-zh="演示">Demo</a><a href="#algorithm" data-zh="原理">Method</a><a href="#cpu" data-zh="五平台对比">Results</a><a href="#protocol" data-zh="复现">Reproduce</a></nav>
-<div class="options"><button class="lang" id="lang" data-zh="English">中文</button><a class="demo" href="#resources" data-zh="资源 ↓">Files ↓</a></div>
+<nav><a href="#demo" data-i18n="demo">Demo</a><a href="#algorithm" data-i18n="method">Method</a><a href="#cpu" data-i18n="results">Results</a><a href="#protocol" data-i18n="reproduce">Reproduce</a></nav>
+<div class="options"><select class="lang" id="lang" aria-label="Language" data-label-key="language">
+<option lang="en" value="en">English</option>
+<option lang="zh-CN" value="zh">中文</option>
+<option lang="ja" value="ja">日本語</option>
+<option lang="ko" value="ko">한국어</option>
+<option lang="fr" value="fr">Français</option>
+</select><a class="demo" href="#resources" data-i18n="files">Files ↓</a></div>
 </div></header>
 <main id="top">
 <p class="notice" role="status" id="notice" hidden></p>
 <div class="hero"><div class="wrap intro">
 <div class="lead">
-<div class="overline"><span></span> INTELLINDUST AI LAB &nbsp; / &nbsp; C++17</div>
+<div class="overline"><span></span> <a href="https://github.com/Intellindust-AI-Lab">INTELLINDUST AI LAB</a> &nbsp; / &nbsp; C++17</div>
 <h1>Flash<span>-NMS</span></h1>
 <div class="paperSubtitle">Dynamic Center Binning for Fast Non-Maximum Suppression</div>
-<div class="paperAuthors">Xuanlong Yu &nbsp;·&nbsp; Xi Shen</div>
+<div class="paperAuthors"><a href="https://xuanlong-yu.github.io/">Xuanlong Yu</a> &nbsp;·&nbsp; <a href="https://xishen0220.github.io/">Xi Shen</a></div>
 <p id="lead" aria-live="polite"></p>
-<div class="buttons"><a class="primary" href="#cpu" data-zh="浏览全部实验 ↓">Explore results ↓</a><a class="download" href="results/fixed/summary.csv" download data-zh="五平台总表 ↓">Summary CSV ↓</a></div>
+<div class="buttons">
+<a class="primary" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" aria-describedby="repoAccess">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+<span data-i18n="repo">GitHub repository</span></a>
+<a class="download" href="#demo">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8V17l8-5z"/></svg>
+<span data-i18n="demoLink">Interactive demo</span></a>
+</div>
+<small id="repoAccess" data-i18n="restricted">Repository access required</small>
 </div>
 <figure class="herofig">
-<figcaption><b>NMS-Bench <select id="layout" aria-label="NMS-Bench input"><option value="tag">Boxes + Class IDs</option><option value="image">Shifted Boxes</option><option value="group">Class</option></select></b><span>AMD EPYC 7543</span></figcaption>
-<div class="pairpick"><select id="example" aria-label="Workload"></select><select aria-label="Metric" id="metric"><option value="t" data-zh="延迟 · μs/图">Latency · μs/image</option><option value="f" data-zh="估算 FLOPs/图">Est. FLOPs/image</option><option value="heap" data-zh="平均堆峰值 · KiB">Mean peak heap · KiB</option></select></div>
+<figcaption><b>NMS-Bench <select id="layout" aria-label="NMS-Bench input" data-label-key="layoutLabel"><option value="tag">Boxes + Class IDs</option><option value="image">Shifted Boxes</option><option value="group">Class</option></select></b><span>AMD EPYC 7543</span></figcaption>
+<div class="pairpick"><select id="example" aria-label="Workload" data-label-key="workload"></select><select aria-label="Metric" data-label-key="metric" id="metric"><option value="t" data-i18n="latency">Latency · μs/image</option><option value="f" data-i18n="flops">Est. FLOPs/image</option><option value="heap" data-i18n="heap">Mean peak heap · KiB</option></select></div>
 <div id="bars" aria-live="polite"></div><div class="shared" id="shared"></div><small id="scope"></small>
 </figure></div>
 <div class="wrap facts">
-<div><b>5</b><span data-zh="CPU 平台">CPU platforms</span></div>
-<div><b>273,100</b><span data-zh="图像与模型组合">Image–model pairs</span></div>
-<div><b id="kept"></b><span data-zh="保留结果">Selections</span></div>
-<div><b>0</b><span data-zh="与对齐参考结果不一致">Aligned mismatches</span></div>
+<div><b>5</b><span data-i18n="platforms">CPU platforms</span></div>
+<div><b>273,100</b><span data-i18n="pairs">Image–model pairs</span></div>
+<div><b id="kept"></b><span data-i18n="selections">Selections</span></div>
+<div><b>0</b><span data-i18n="mismatches">Aligned mismatches</span></div>
 </div></div>
 <div class="wrap">
 <section id="demo" aria-labelledby="demoTitle">
 <div class="demoHeading">
-<h2 id="demoTitle" data-zh="NMS 逐轮选框">NMS, step by step</h2>
+<h2 id="demoTitle" data-i18n="stepByStep">NMS, step by step</h2>
 <div class="demoParams" id="compactParams">
-<span data-zh="IoU 阈值 0.65">IoU threshold 0.65</span>
-<span data-zh="Soft 分数下限 0.01">Score floor 0.01</span>
-<button id="help" data-icon="help" title="Playback controls" aria-label="Playback controls" data-zh-label="操作说明"></button>
+<span data-i18n="demoIoU">IoU threshold 0.65</span>
+<span data-i18n="demoFloor">Score floor 0.01</span>
+<button id="help" data-icon="help" title="Playback controls" aria-label="Playback controls" data-label-key="help"></button>
 </div>
 </div>
-<div class="switch hardOnly" role="group" id="demoType" aria-label="Index demonstration">
-<button data-key="compact" aria-pressed="true" data-zh="候选框索引 · 48 框">48 boxes · Candidates</button>
-<button data-key="wide" aria-pressed="false" data-zh="保留框索引 · 6 框">6 boxes · Kept boxes</button>
+<div class="switch hardOnly" role="group" id="demoType" aria-label="Index demonstration" data-label-key="demoType">
+<button data-key="compact" aria-pressed="true" data-i18n="compact">48 boxes · Candidates</button>
+<button data-key="wide" aria-pressed="false" data-i18n="wide">6 boxes · Kept boxes</button>
 </div>
 <div id="compactDemo">
-<p data-zh="同一组 48 个框，使用同一套几何规则分桶。红橙色标记当前受影响的框。Hard 删除冲突框，Linear 降分后更新槽内最高分。">Both algorithms build the same grid for these 48 boxes. Hard NMS removes conflicts. Linear Soft-NMS lowers scores and updates the affected slot maxima.</p>
+<p data-i18n="compactIntro">Both algorithms build the same grid for these 48 boxes. Hard NMS removes conflicts. Linear Soft-NMS lowers scores and updates the affected slot maxima.</p>
 <nms-player></nms-player>
 </div>
 <div id="wideDemo" hidden>
-<p data-zh="六个框已按分数排序，类别偏移为 76,800。平均搜索直径 41.21 小于估计间距 12,816，所以只索引保留框。先查当前槽，命中即停。">Six ranked boxes span two classes separated by 76,800 pixels. The mean search diameter (41.21) is below the estimated spacing (12,816), so Hard NMS indexes survivors. It checks the home slot first.</p>
+<p data-i18n="wideIntro">Six ranked boxes span two classes separated by 76,800 pixels. The mean search diameter (41.21) is below the estimated spacing (12,816), so Hard NMS indexes survivors. It checks the home slot first.</p>
 <div class="widePanel">
-<div class="wideSteps" id="wideSteps" role="group" aria-label="Inspect candidate"></div>
+<div class="wideSteps" id="wideSteps" role="group" aria-label="Inspect candidate" data-label-key="inspect"></div>
 <div class="wideBody">
 <figure id="wideGraph"></figure>
 <div id="wideDecision" aria-live="polite"><div id="wideStep"></div><h3 id="wideTitle"></h3><p id="wideMessage"></p>
-<div class="wideResult"><span data-zh="已保留">Kept so far</span><b id="wideKept"></b></div>
+<div class="wideResult"><span data-i18n="keptSoFar">Kept so far</span><b id="wideKept"></b></div>
 </div>
 </div>
 <div class="wideNav">
-<button id="widePrev" data-zh="← 上一步">← Previous</button>
-<button id="wideReset" data-zh="重新开始">Restart</button>
-<button id="wideNext" data-zh="下一步 →">Next →</button>
+<button id="widePrev" data-i18n="previous">← Previous</button>
+<button id="wideReset" data-i18n="restart">Restart</button>
+<button id="wideNext" data-i18n="next">Next →</button>
 </div></div>
 </div>
 </section>
 <section id="algorithm">
-<div class="tag">01 &nbsp; / &nbsp; ALGORITHM</div>
-<h2 id="algorithmTitle" data-zh="从候选框到保留框">From candidates to retained boxes</h2>
+<div class="tag">01 &nbsp; / &nbsp; <span data-i18n="algorithmTag">ALGORITHM</span></div>
+<h2 id="algorithmTitle" data-i18n="algorithmTitle">From candidates to retained boxes</h2>
 <div class="routes hardOnly">
-<div><h3 data-zh="索引候选框">Index the candidates</h3>
-<p data-zh="先按横向中心分桶，逐轮选出最高分框，再在附近桶内抑制重叠框。正分数、稳定同分顺序的 FP32 输入可根据各槽最大值选框，其他输入使用排序下标。">Group candidates by horizontal center. Pick the highest score and suppress overlaps in nearby bins. Positive FP32 scores with stable ties can use slot maxima. Other inputs use sorted indices.</p></div>
-<div><h3 data-zh="索引已保留框">Index only kept boxes</h3>
-<p data-zh="按已有的稳定分数顺序处理候选框。只查附近已保留框，遇到 IoU 超过阈值的框就拒绝当前候选，否则将它加入索引。">Read candidates in their existing stable score order. Check nearby kept boxes. Reject a candidate on the first IoU above the threshold, or add it to the index.</p></div>
+<div><h3 data-i18n="candidateIndex">Index the candidates</h3>
+<p data-i18n="candidateDetails">Group candidates by horizontal center. Pick the highest score and suppress overlaps in nearby bins. Positive FP32 scores with stable ties can use slot maxima. Other inputs use sorted indices.</p></div>
+<div><h3 data-i18n="keptIndex">Index only kept boxes</h3>
+<p data-i18n="keptDetails">Read candidates in their existing stable score order. Check nearby kept boxes. Reject a candidate on the first IoU above the threshold, or add it to the index.</p></div>
 </div>
-<p class="note hardOnly" data-zh="分数已按稳定顺序排列且 W &lt; p 时，先查已保留框。其他输入和 Rect2d 兼容模式使用候选框索引。">Ranked inputs with stable ties and W &lt; p use the kept index. Other inputs and Rect2d compatibility use the live index.</p>
-<p class="note linearOnly" data-zh="降分会改变下一轮顺序，因此 Linear 始终索引活跃框。先按分数下限筛选，再用剩余框计算间距和搜索直径。">Decay can change the next winner. Linear always indexes live boxes and computes the grid after applying the score floor.</p>
-<details class="explain" open><summary data-zh="查看中心窗口 · 拖动 IoU 阈值">Explore the center window and adjust the IoU threshold</summary><div class="method">
-<figure class="diagram"><figcaption><b data-zh="横向中心窗口">Center window</b><span id="visit"></span></figcaption>
-<svg id="geometry" viewBox="0 0 512 238" role="img" aria-label="Center window and candidate centers"></svg>
-<label for="threshold"><span data-zh="IoU 阈值">IoU threshold</span><input id="threshold" type="range" min="50" max="95" value="70" step="1"><output id="thresholdVal" for="threshold">0.70</output></label>
+<p class="note hardOnly" data-i18n="hardRoute">Ranked inputs with stable ties and W &lt; p use the kept index. Other inputs and Rect2d compatibility use the live index.</p>
+<p class="note linearOnly" data-i18n="softRoute">Decay can change the next winner. Linear always indexes live boxes and computes the grid after applying the score floor.</p>
+<details class="explain" open><summary data-i18n="exploreWindow">Explore the center window and adjust the IoU threshold</summary><div class="method">
+<figure class="diagram"><figcaption><b data-i18n="windowTitle">Center window</b><span id="visit"></span></figcaption>
+<svg id="geometry" viewBox="0 0 512 238" role="img" aria-label="Center window and candidate centers" data-label-key="geometry"></svg>
+<label for="threshold"><span data-i18n="threshold">IoU threshold</span><input id="threshold" type="range" min="50" max="95" value="70" step="1"><output id="thresholdVal" for="threshold">0.70</output></label>
 <div id="gridReadout" aria-live="polite"></div>
-<p class="note" data-zh="示例中 12 个框按分数排序，宽度均为 80。移动滑块可重算桶宽、槽数和搜索方向。蓝色是访问范围，绿色是待测中心。">Twelve ranked boxes have width 80. Move the slider to recompute width, slots and direction. Blue marks visited slots and green marks centers to test.</p>
+<p class="note" data-i18n="windowHint">Twelve ranked boxes have width 80. Move the slider to recompute width, slots and direction. Blue marks visited slots and green marks centers to test.</p>
 </figure>
 <ol>
-<li><h3 data-zh="从平均间距估计桶宽">Estimate the bin width</h3><p data-zh="均匀间距假设给出 b = min(W, √(Wp))。W 是平均窗口长度，p 是平均间距。硬 NMS 与 Linear Soft-NMS 都使用这一默认宽度。">With mean window length W and spacing p, the uniform model gives b = min(W, √(Wp)). Hard NMS and Linear Soft-NMS share this default.</p></li>
-<li><h3 data-zh="按中心位置入桶">Index centers</h3><p data-zh="以左右端点之和表示两倍中心，保留奇数宽度的半像素。每次选框最多访问每个槽位一次。">Use the sum of the left and right edges to preserve half pixels. Scan each ring slot at most once per selection.</p></li>
-<li><h3 data-zh="按分数选框，缩小搜索范围">Bound the search</h3><p data-zh="横向投影的 IoU 给出二维 IoU 的上界。当前框宽为 w、阈值为 t 时，可能超过阈值的框必须满足下式。">Horizontal projection IoU bounds 2D IoU. For a selected box of width w and a threshold t, an IoU above the threshold requires the following inequality.</p><code>2 |cₓ(A) − cₓ(B)| &lt; w (1 − t) / t</code></li>
-<li id="decision"><h3 data-zh="用精确 IoU 判断">Apply exact greedy suppression</h3><p data-zh="窗口向外放宽，只有 IoU 严格大于阈值才抑制。返回按贪心顺序排列的原始下标。">Pad the interval outwards. Suppress only when IoU strictly exceeds the threshold. Return original indices in greedy order.</p></li>
+<li><h3 data-i18n="estimate">Estimate the bin width</h3><p data-i18n="estimateDetails">With mean window length W and spacing p, the uniform model gives b = min(W, √(Wp)). Hard NMS and Linear Soft-NMS share this default.</p></li>
+<li><h3 data-i18n="centers">Index centers</h3><p data-i18n="centersDetails">Use the sum of the left and right edges to preserve half pixels. Scan each ring slot at most once per selection.</p></li>
+<li><h3 data-i18n="bound">Bound the search</h3><p data-i18n="boundDetails">Horizontal projection IoU bounds 2D IoU. For a selected box of width w and a threshold t, an IoU above the threshold requires the following inequality.</p><code>2 |cₓ(A) − cₓ(B)| &lt; w (1 − t) / t</code></li>
+<li id="decision"><h3 data-i18n="exact">Apply exact greedy suppression</h3><p data-i18n="exactDetails">Pad the interval outwards. Suppress only when IoU strictly exceeds the threshold. Return original indices in greedy order.</p></li>
 </ol>
 </div>
 </details>
 <div class="idCase">
-<div><div class="tag">DIRECT IDs</div><h3 data-zh="保留相同位置的不同类别">Keep different classes at the same location</h3>
-<p data-zh="A 和 B 的 IoU 为 0.80，阈值为 0.70。更改 B 的类别，查看输出。">A and B overlap at IoU 0.80. Change B’s class at a threshold of 0.70.</p>
-<label><input id="sameClass" type="checkbox" checked> <span data-zh="A 和 B 同类">A and B share a class</span></label></div>
+<div><div class="tag"><span data-i18n="directTag">DIRECT IDs</span></div><h3 data-i18n="differentClasses">Keep different classes at the same location</h3>
+<p data-i18n="classHint">A and B overlap at IoU 0.80. Change B’s class at a threshold of 0.70.</p>
+<label><input id="sameClass" type="checkbox" checked> <span data-i18n="sameClass">A and B share a class</span></label></div>
 <div><code id="idApi">flash::batched_nms(rows, labels, 0.7f)</code><strong id="idOrder" aria-live="polite"></strong><p id="idReason"></p></div></div>
-<h3 data-zh="全局选择，局部搜索">Global selection and local search</h3>
-<a class="workflow" href="flash-nms.svg?v=epyc-4"><img src="flash-nms.svg?v=epyc-4" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
-<p class="note hardOnly" data-zh="Hard 和 Linear 共用中心分桶和标签寻址。已排序的多类 Hard 可以只搜索已保留的框。">Hard and Linear share center bins and label lookup. Ranked multiclass hard NMS can search only earlier winners.</p>
+<h3 data-i18n="global">Global selection and local search</h3>
+<a class="workflow" href="flash-nms.svg?v=epyc-4"><img src="flash-nms.svg?v=epyc-4" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection" data-alt-key="workflow"></a>
+<p class="note hardOnly" data-i18n="globalHint">Hard and Linear share center bins and label lookup. Ranked multiclass hard NMS can search only earlier winners.</p>
 </section>
 <section id="cpu" aria-labelledby="cpuTitle">
-<div class="tag">02 &nbsp; / &nbsp; RESULTS</div>
-<h2 id="cpuTitle" data-zh="同一输入，五个平台">One input, five CPUs</h2>
-<p data-zh="选择实验和输入查看每种方法。每图延迟取各轮平均值的中位数。FLOPs 由独立计数程序估算，各平台共用。">Choose an experiment and an input. Latency is the median of pass means per image. FLOPs are estimated in a separate replay and shared across CPUs.</p>
-<a class="workflow hardOnly" href="speedup.svg?v=epyc-4"><img src="speedup.svg?v=epyc-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
-<p class="note hardOnly" data-zh="柱高为五款 CPU 的单图平均延迟（µs），竖线表示最小值到最大值。两图使用相同的对数刻度。">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
-<p class="note linearOnly" data-zh="NMS-Bench 的线性 Soft-NMS 使用 IoU 阈值 0.70 和分数下限 0.08。">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
+<div class="tag">02 &nbsp; / &nbsp; <span data-i18n="results">RESULTS</span></div>
+<h2 id="cpuTitle" data-i18n="fiveCPUs">One input, five CPUs</h2>
+<p data-i18n="resultsHint">Choose an experiment and an input. Latency is the median of pass means per image. FLOPs are estimated in a separate replay and shared across CPUs.</p>
+<a class="workflow hardOnly" href="speedup.svg?v=epyc-4"><img src="speedup.svg?v=epyc-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS" data-alt-key="speedupFig"></a>
+<p class="note hardOnly" data-i18n="barsHint">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
+<p class="note linearOnly" data-i18n="linearHint">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
 <details class="explain" id="widths">
-<summary><span data-zh="表 4 · b 和 b/2 均达到 SOTA 级 CPU 延迟">Table 4 · State-of-the-art CPU latency with both b and b/2</span>
-<span class="widthClaim" data-zh="两档桶宽在 18 组对照中均快于 BOE-NMS 和 OpenCV。与每组更快的基线相比，b 和 b/2 的最小加速比分别为 1.57× 和 1.69×。">Both widths beat BOE-NMS and OpenCV in all 18 comparisons. Against the faster baseline in each setting, the minimum speedup is 1.57× for b and 1.69× for b/2.</span></summary>
+<summary><span data-i18n="tableTitle">Table 4 · State-of-the-art CPU latency with both b and b/2</span>
+<span class="widthClaim" data-i18n="claim">Both widths beat BOE-NMS and OpenCV in all 18 comparisons. Against the faster baseline in each setting, the minimum speedup is 1.57× for b and 1.69× for b/2.</span></summary>
 <div class="widthControls">
-<h3 id="widthATitle" data-zh="表 4(a) · 桶宽与延迟">Table 4(a) · Bin width and latency</h3>
-<label><span data-zh="输入布局">Layout</span> <select id="widthLayout" aria-controls="widthEffect"><option value="image">Shifted Boxes</option><option value="tag">Boxes + Class IDs</option></select></label>
+<h3 id="widthATitle" data-i18n="widthTitle">Table 4(a) · Bin width and latency</h3>
+<label><span data-i18n="layout">Layout</span> <select id="widthLayout" aria-controls="widthEffect"><option value="image">Shifted Boxes</option><option value="tag">Boxes + Class IDs</option></select></label>
 </div>
-<p class="note" data-zh="EPYC 7543 上的单图延迟。b 列给出默认桶宽的耗时，其他列为相对变化。负值表示加速，粗体标出每行最快的桶宽。">On EPYC 7543, b gives the default latency per image. Other widths show the percentage change from b. Negative values indicate speedups. Bold marks the fastest width.</p>
+<p class="note" data-i18n="widthNote">On EPYC 7543, b gives the default latency per image. Other widths show the percentage change from b. Negative values indicate speedups. Bold marks the fastest width.</p>
 <div class="sheet" id="widthEffect" role="region" aria-labelledby="widthATitle"></div>
-<p class="widthAP"><strong data-zh="YOLOE-26S 加入硬 NMS 后，LVIS Fixed AP 从 20.719 提升至 22.266（+1.547）。">Hard NMS raises YOLOE-26S LVIS Fixed AP from 20.719 to 22.266 (+1.547).</strong>
-<span data-zh="同一输入和布局下，四种桶宽的 NMS-Bench mAP 和 LVIS Fixed AP 均相同。">All four widths preserve NMS-Bench mAP and LVIS Fixed AP for each input and layout.</span></p>
-<h3 id="widthBTitle" data-zh="表 4(b) · 与每组最快基线的加速比">Table 4(b) · Speedup over the faster baseline</h3>
-<p class="note" data-zh="每行汇总 EPYC 7543、Apple M4 和 RK3588 上两种输入布局的六组结果。每组分别选取 BOE-NMS 和 OpenCV 中延迟较低者作为基线。Linear Soft-NMS 使用适配版 BOE-NMS。">Each range covers both layouts on EPYC 7543, Apple M4 and RK3588 in a separate study. Each comparison uses the faster of BOE-NMS and OpenCV. Linear Soft-NMS uses our BOE-NMS adaptation.</p>
+<p class="widthAP"><strong data-i18n="gain">Hard NMS raises YOLOE-26S LVIS Fixed AP from 20.719 to 22.266 (+1.547).</strong>
+<span data-i18n="sameAP">All four widths preserve NMS-Bench mAP and LVIS Fixed AP for each input and layout.</span></p>
+<h3 id="widthBTitle" data-i18n="speedupTitle">Table 4(b) · Speedup over the faster baseline</h3>
+<p class="note" data-i18n="speedupNote">Each range covers both layouts on EPYC 7543, Apple M4 and RK3588 in a separate study. Each comparison uses the faster of BOE-NMS and OpenCV. Linear Soft-NMS uses our BOE-NMS adaptation.</p>
 <div class="sheet" id="widthSpeedups" role="region" aria-labelledby="widthBTitle"></div>
-<div class="downloadRow"><a class="link" href="results/fixed/widths.csv" data-zh="三款 CPU 的桶宽数据 ↓">Three-CPU width sweep ↓</a><a class="link" href="results/fixed/summary.csv" data-zh="各基线的延迟 ↓">Baseline timings ↓</a></div>
-<h3 data-zh="EPYC · 分数阈值与桶宽">EPYC · Score floors and bin width</h3>
-<p class="note" data-zh="在 NMS-Bench 的两种布局中，硬 NMS 将 b 减半，未过滤时延迟降低 5.2–5.4%，阈值为 0.01 时降低约 2–3%。Linear Soft-NMS 的 6 组均为默认 b 最快。2b 在这 12 组中都慢于 b。">Halving b cuts hard NMS latency by 5.2–5.4% without filtering and about 2–3% at 0.01 across the two layouts. The default b wins all six Linear Soft-NMS comparisons. Doubling b is slower than b in all 12 NMS-Bench settings.</p>
-<a class="workflow" href="threshold-width.svg"><img src="threshold-width.svg" loading="lazy" alt="Latency relative to b for three score floors on NMS-Bench"></a>
-<p class="note" data-zh="NMS 后的 mAP 对 18 组等权平均。同一布局、同一阈值下，四档桶宽的选择顺序和分数完全相同。Linear Soft-NMS 在分数衰减后也应用同一下限。">Post-NMS mAP weights the 18 workloads equally. Within each layout and floor, all four widths preserve ordered selections and scores. Linear Soft-NMS reapplies the floor after score decay.</p>
-<div class="sheet"><table><thead><tr><th>mAP</th><th data-zh="不额外过滤">No filter</th><th>0.005</th><th>0.01</th></tr></thead><tbody>
+<div class="downloadRow"><a class="link" href="results/fixed/widths.csv" data-i18n="threeData">Three-CPU width sweep ↓</a><a class="link" href="results/fixed/summary.csv" data-i18n="baselineData">Baseline timings ↓</a></div>
+<h3 data-i18n="floorTitle">EPYC · Score floors and bin width</h3>
+<p class="note" data-i18n="floorNote">Halving b cuts hard NMS latency by 5.2–5.4% without filtering and about 2–3% at 0.01 across the two layouts. The default b wins all six Linear Soft-NMS comparisons. Doubling b is slower than b in all 12 NMS-Bench settings.</p>
+<a class="workflow" href="threshold-width.svg"><img src="threshold-width.svg" loading="lazy" alt="Latency relative to b for three score floors on NMS-Bench" data-alt-key="thresholdFig"></a>
+<p class="note" data-i18n="floorAccuracy">Post-NMS mAP weights the 18 workloads equally. Within each layout and floor, all four widths preserve ordered selections and scores. Linear Soft-NMS reapplies the floor after score decay.</p>
+<div class="sheet"><table><thead><tr><th>mAP</th><th data-i18n="noFilter">No filter</th><th>0.005</th><th>0.01</th></tr></thead><tbody>
 <tr><th scope="row">Hard NMS</th><td>40.102</td><td>39.998</td><td>39.873</td></tr>
 <tr><th scope="row">Linear Soft-NMS</th><td>40.094</td><td>39.981</td><td>39.862</td></tr>
 </tbody></table></div>
-<a class="link" href="results/fixed/threshold-width.csv" data-zh="四档桶宽的延迟与资源 ↓">Latency and resources ↓</a>
-<a class="link" href="results/fixed/threshold-accuracy.csv" data-zh="逐项精度 ↓">Accuracy by workload ↓</a>
-<h3 data-zh="EPYC · OVOD 候选数量">EPYC · OVOD candidate budgets</h3>
-<p class="note" data-zh="YOLOE-v8-S 在默认 b 下保留 Top 5k，Fixed AP 仅降 0.012 点，后处理耗时减少约 88%。此时改用 b/2 每图再节省不到 2 μs。下表包括筛选、布局转换、NMS 和索引还原，单位为 μs/图。">With the default b, Top 5k saves about 88% of YOLOE-v8-S post-processing time at a cost of 0.012 Fixed AP. Halving b then saves less than 2 μs per image. Times below include selection, layout preparation, NMS and index mapping in μs/image.</p>
-<div class="sheet"><table><thead><tr><th data-zh="布局">Layout</th><th>Top K</th><th>Fixed AP</th><th>b</th><th>b/2</th><th>b/4</th><th>2b</th></tr></thead><tbody>
+<a class="link" href="results/fixed/threshold-width.csv" data-i18n="resources">Latency and resources ↓</a>
+<a class="link" href="results/fixed/threshold-accuracy.csv" data-i18n="accuracy">Accuracy by workload ↓</a>
+<h3 data-i18n="budgetTitle">EPYC · OVOD candidate budgets</h3>
+<p class="note" data-i18n="budgetNote">With the default b, Top 5k saves about 88% of YOLOE-v8-S post-processing time at a cost of 0.012 Fixed AP. Halving b then saves less than 2 μs per image. Times below include selection, layout preparation, NMS and index mapping in μs/image.</p>
+<div class="sheet"><table><thead><tr><th data-i18n="format">Layout</th><th>Top K</th><th>Fixed AP</th><th>b</th><th>b/2</th><th>b/4</th><th>2b</th></tr></thead><tbody>
 <tr><th scope="row">Shifted Boxes</th><td>5k</td><td>20.948</td><td>172.9</td><td>172.2</td><td>177.7</td><td>185.1</td></tr>
 <tr><th scope="row">Shifted Boxes</th><td>10k</td><td>20.960</td><td>368.5</td><td>362.2</td><td>369.7</td><td>405.6</td></tr>
-<tr><th scope="row">Shifted Boxes</th><td>Full</td><td>20.960</td><td>1,403.7</td><td>1,354.6</td><td>1,376.1</td><td>1,611.4</td></tr>
+<tr><th scope="row">Shifted Boxes</th><td data-i18n="full">Full</td><td>20.960</td><td>1,403.7</td><td>1,354.6</td><td>1,376.1</td><td>1,611.4</td></tr>
 <tr><th scope="row">Boxes + Class IDs</th><td>5k</td><td>20.956</td><td>178.8</td><td>176.9</td><td>182.0</td><td>188.2</td></tr>
 <tr><th scope="row">Boxes + Class IDs</th><td>10k</td><td>20.967</td><td>386.6</td><td>374.8</td><td>379.8</td><td>416.1</td></tr>
-<tr><th scope="row">Boxes + Class IDs</th><td>Full</td><td>20.967</td><td>1,476.6</td><td>1,393.5</td><td>1,398.4</td><td>1,651.6</td></tr>
+<tr><th scope="row">Boxes + Class IDs</th><td data-i18n="full">Full</td><td>20.967</td><td>1,476.6</td><td>1,393.5</td><td>1,398.4</td><td>1,651.6</td></tr>
 </tbody></table></div>
-<p class="note" data-zh="YOLOE-26S 是一个例外。单计 NMS，2b 在 Shifted Boxes 上比 b 快 5.0%，在 Boxes + Class IDs 上慢 0.7%。">YOLOE-26S is an exception. For NMS alone, 2b beats b by 5.0% with Shifted Boxes and trails b by 0.7% with Boxes + Class IDs.</p>
-<a class="link" href="results/fixed/ovod-width.csv" data-zh="OVOD 四档桶宽与后处理时间 ↓">OVOD NMS and post-processing timings ↓</a>
-<h3 data-zh="独立对照 · 三款 CPU，b 至 b/8">Separate study · Three CPUs, b through b/8</h3>
-<p class="note" data-zh="12 组硬 NMS 对比中，半宽有 8 组最快，另外 4 组与最快值相差不到 1.7%。6 组 Linear Soft-NMS 都是原宽最快。两种算法都保留几何默认宽度 b。12 组硬 NMS 中，b、b/2 和 b/4 均快于主实验中的 BOE-NMS 和 OpenCV。">Half width wins eight of twelve hard NMS comparisons and stays within 1.7% of the fastest width in the other four. Linear Soft-NMS favors the reference width in all six comparisons. Both rules retain the geometric default b. In the 12 hard NMS comparisons, b, b/2 and b/4 all beat the separately timed BOE-NMS and OpenCV baselines.</p>
-<a class="workflow" href="bin-width.svg"><img src="bin-width.svg" loading="lazy" alt="Latency relative to the uniform model across four widths"></a>
-<p class="note" data-zh="与 Linear Soft-NMS 一样，硬 NMS 也采用 0.08 的分数下限后，平均每图候选从 1,005 减少到 87。半宽的优势在 EPYC 上缩小，在 M4 上反转。">Applying the same 0.08 score floor as Linear Soft-NMS reduces the hard NMS input from 1,005 to 87 candidates per image on average. The half-width advantage shrinks on EPYC and reverses on M4.</p>
-<a class="workflow" href="score-floor.svg"><img src="score-floor.svg" loading="lazy" alt="Half-width latency with and without the 0.08 score floor"></a>
-<p class="note" data-zh="硬 NMS 后的 mAP 按工作负载等权平均。两种布局保留三位小数后相同。主实验使用原始输入。">Post-NMS mAP gives each workload equal weight. Both layouts agree to three decimals. The main comparison uses the original input.</p>
-<div class="sheet"><table><thead><tr><th data-zh="工作负载">Workloads</th><th data-zh="原始输入">Original</th><th>0.01</th><th>0.08</th></tr></thead><tbody>
+<p class="note" data-i18n="exception">YOLOE-26S is an exception. For NMS alone, 2b beats b by 5.0% with Shifted Boxes and trails b by 0.7% with Boxes + Class IDs.</p>
+<a class="link" href="results/fixed/ovod-width.csv" data-i18n="ovodData">OVOD NMS and post-processing timings ↓</a>
+<h3 data-i18n="separate">Separate study · Three CPUs, b through b/8</h3>
+<p class="note" data-i18n="separateNote">Half width wins eight of twelve hard NMS comparisons and stays within 1.7% of the fastest width in the other four. Linear Soft-NMS favors the reference width in all six comparisons. Both rules retain the geometric default b. In the 12 hard NMS comparisons, b, b/2 and b/4 all beat the separately timed BOE-NMS and OpenCV baselines.</p>
+<a class="workflow" href="bin-width.svg"><img src="bin-width.svg" loading="lazy" alt="Latency relative to the uniform model across four widths" data-alt-key="widthFig"></a>
+<p class="note" data-i18n="floorHigh">Applying the same 0.08 score floor as Linear Soft-NMS reduces the hard NMS input from 1,005 to 87 candidates per image on average. The half-width advantage shrinks on EPYC and reverses on M4.</p>
+<a class="workflow" href="score-floor.svg"><img src="score-floor.svg" loading="lazy" alt="Half-width latency with and without the 0.08 score floor" data-alt-key="floorFig"></a>
+<p class="note" data-i18n="mapNote">Post-NMS mAP gives each workload equal weight. Both layouts agree to three decimals. The main comparison uses the original input.</p>
+<div class="sheet"><table><thead><tr><th data-i18n="workloads">Workloads</th><th data-i18n="original">Original</th><th>0.01</th><th>0.08</th></tr></thead><tbody>
 <tr><th scope="row">COCO (13)</th><td>44.083</td><td>43.934</td><td>42.794</td></tr>
 <tr><th scope="row">Open Images (5)</th><td>29.752</td><td>29.315</td><td>26.531</td></tr>
-<tr><th scope="row" data-zh="全部 18 组">All 18</th><td>40.102</td><td>39.873</td><td>38.277</td></tr>
+<tr><th scope="row" data-i18n="all18">All 18</th><td>40.102</td><td>39.873</td><td>38.277</td></tr>
 </tbody></table></div>
-<a class="link" href="results/fixed/score-accuracy.csv" data-zh="逐项查看 NMS 后的 mAP ↓">Post-NMS mAP by workload ↓</a>
+<a class="link" href="results/fixed/score-accuracy.csv" data-i18n="postMap">Post-NMS mAP by workload ↓</a>
 </details>
 <div class="filters">
-<label><span data-zh="实验">Experiment</span><select id="experiment"></select></label>
-<label><span data-zh="输入">Input</span><select id="workload"></select></label>
-<label><span data-zh="处理器">CPU</span><select id="processor"></select></label>
+<label><span data-i18n="experiment">Experiment</span><select id="experiment"></select></label>
+<label><span data-i18n="input">Input</span><select id="workload"></select></label>
+<label><span data-i18n="cpu">CPU</span><select id="processor"></select></label>
 </div>
 <div id="stats" aria-live="polite"></div>
 <div id="ranking"></div>
 <p class="finding" id="finding"></p>
 <p class="note" id="context"></p>
-<details class="explain" open><summary data-zh="各平台延迟 · μs/图">Latency by CPU · μs/image</summary><div class="sheet" id="compare"></div></details>
-<details class="explain"><summary data-zh="当前处理器的全部输入 · μs/图">All inputs on this CPU · μs/image</summary><div class="sheet" id="allinputs"></div></details>
-<div class="downloadRow"><a class="link" href="results/fixed/accuracy.csv" download data-zh="精度 ↓">AP ↓</a><a class="link" href="results/fixed/summary.csv" download data-zh="五平台总表 ↓">All CPUs ↓</a><a id="csv" class="link" download>CSV ↓</a><a class="link" id="permalink" data-zh="当前视图链接 ↗">Link to this view ↗</a></div>
+<details class="explain" open><summary data-i18n="perCpu">Latency by CPU · μs/image</summary><div class="sheet" id="compare"></div></details>
+<details class="explain"><summary data-i18n="allInputs">All inputs on this CPU · μs/image</summary><div class="sheet" id="allinputs"></div></details>
+<div class="downloadRow"><a class="link" href="results/fixed/accuracy.csv" download data-i18n="ap">AP ↓</a><a class="link" href="results/fixed/summary.csv" download data-i18n="allCpu">All CPUs ↓</a><a id="csv" class="link" download>CSV ↓</a><a class="link" id="permalink" data-i18n="permalink">Link to this view ↗</a></div>
 </section>
-<section id="protocol"><div class="tag">03 &nbsp; / &nbsp; PROTOCOL</div>
-<h2 data-zh="如何选择调用方式">Which interface should I use?</h2>
+<section id="protocol"><div class="tag">03 &nbsp; / &nbsp; <span data-i18n="protocolTag">PROTOCOL</span></div>
+<h2 data-i18n="interface">Which interface should I use?</h2>
 <div class="guideGrid">
-<div><h3>Boxes + Class IDs</h3><p data-zh="两种规则都支持类别 ID。在 EPYC 上，NMS-Bench 的单图平均堆峰值为 Hard 23.03 KiB、Linear 2.03 KiB。YOLOE-v8-S 全量输入仍以拆类更省内存。">Both rules accept class IDs. Mean peak heap on EPYC is 23.03 KiB for Hard and 2.03 KiB for Linear on NMS-Bench. Splitting still uses less memory on full YOLOE-v8-S inputs.</p></div>
-<div><h3>Shifted Boxes / Class</h3><p data-zh="Shifted Boxes 一次处理整图，Class 按类别拆分后合并。NMS-Bench 和 YOLOE-v8-S 两种布局都保留原偏移。需要复现偏移坐标的舍入时使用原布局。">Shifted Boxes uses one call. Class splits by label and merges outputs. Both keep the original offsets on NMS-Bench and YOLOE-v8-S. Preserve those coordinates to reproduce offset rounding.</p></div>
-<div><h3>Linear Soft-NMS</h3><p data-zh="传入整数矩形、分数和标签。只对同类框降分。每轮按全局最高分选框，同分时按原始行号排序。">Supply integer rectangles, scores and IDs. Decay applies within each class. Each step selects the global maximum, breaking ties by the original row index.</p></div>
+<div><h3>Boxes + Class IDs</h3><p data-i18n="idGuide">Both rules accept class IDs. Mean peak heap on EPYC is 23.03 KiB for Hard and 2.03 KiB for Linear on NMS-Bench. Splitting still uses less memory on full YOLOE-v8-S inputs.</p></div>
+<div><h3>Shifted Boxes / Class</h3><p data-i18n="shiftGuide">Shifted Boxes uses one call. Class splits by label and merges outputs. Both keep the original offsets on NMS-Bench and YOLOE-v8-S. Preserve those coordinates to reproduce offset rounding.</p></div>
+<div><h3>Linear Soft-NMS</h3><p data-i18n="softGuide">Supply integer rectangles, scores and IDs. Decay applies within each class. Each step selects the global maximum, breaking ties by the original row index.</p></div>
 </div>
-<p class="note" data-zh="计时从缓存的候选框开始，每张图使用单线程，不含推理、磁盘读取和验证。标量 FLOPs 不含整数运算、排序、分支或访存，无法直接推断功耗或能耗。">We replay cached predictions on one thread per image, excluding inference, I/O and validation. Scalar FLOP estimates omit integer arithmetic, sorting, branches and memory traffic. They do not measure power or energy.</p>
-<div class="downloadRow" id="resources"><a class="link" href="summaries.zip" download data-zh="下载汇总 CSV 和指标说明 ↓">Download summary CSVs and definitions ↓</a></div>
-<p class="note" data-zh="以下 GitHub 链接需要相应的仓库访问权限。">The following GitHub links require repository access.</p>
-<div class="downloadRow"><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" data-zh="代码 ↗">Code ↗</a><a class="link" href="https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference2/blob/main/main.pdf" data-zh="论文 PDF ↗">Paper PDF ↗</a><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS/blob/main/LICENSE.md" data-zh="许可协议 ↗">License ↗</a>
+<p class="note" data-i18n="protocol">We replay cached predictions on one thread per image, excluding inference, I/O and validation. Scalar FLOP estimates omit integer arithmetic, sorting, branches and memory traffic. They do not measure power or energy.</p>
+<div class="downloadRow" id="resources"><a class="link" href="summaries.zip" download data-i18n="download">Download summary CSVs and definitions ↓</a></div>
+<p class="note" data-i18n="access">The following GitHub links require repository access.</p>
+<div class="downloadRow"><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" data-i18n="code">Code ↗</a><a class="link" href="https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference2/blob/main/main.pdf" data-i18n="paper">Paper PDF ↗</a><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS/blob/main/LICENSE.md" data-i18n="license">License ↗</a>
 </div></section>
-<section id="references"><div class="tag">04 &nbsp; / &nbsp; REFERENCES</div>
-<h2 data-zh="参考文献">References</h2>
+<section id="references"><div class="tag">04 &nbsp; / &nbsp; <span data-i18n="references">REFERENCES</span></div>
+<h2 data-i18n="references">References</h2>
 <div class="papers">
 <p><b>BOE-NMS</b><br><a class="link" href="https://doi.org/10.52202/079017-3876">Accelerating Non-Maximum Suppression: A Graph Theory Perspective ↗</a><br>King-Siong Si et al. · NeurIPS 2024</p>
-<p><b data-zh="YOLOv8 官方发布">YOLOv8 official release</b><br><a class="link" href="https://docs.ultralytics.com/models/yolov8/#citations-and-acknowledgments">Ultralytics YOLOv8 ↗</a><br>Glenn Jocher, Ayush Chaurasia, Jing Qiu · 2023</p>
+<p><b data-i18n="release">YOLOv8 official release</b><br><a class="link" href="https://docs.ultralytics.com/models/yolov8/#citations-and-acknowledgments">Ultralytics YOLOv8 ↗</a><br>Glenn Jocher, Ayush Chaurasia, Jing Qiu · 2023</p>
 <p><b>Linear Soft-NMS</b><br><a class="link" href="https://arxiv.org/abs/1704.04503">Soft-NMS – Improving Object Detection With One Line of Code ↗</a><br>Navaneeth Bodla et al. · ICCV 2017</p>
-<p><b>YOLOE</b><br><a class="link" href="https://github.com/THU-MIG/YOLOE/tree/40cd606cabdbe2b566d6f14a6b162c89206e9a1b">YOLOE · Real-Time Seeing Anything ↗</a><br>THU-MIG · 2025 · <a class="link" href="https://arxiv.org/pdf/2503.07465#page=5" data-zh="论文第 5 页 ↗">Paper, p. 5 ↗</a> · <a class="link" href="https://github.com/THU-MIG/yoloe/blob/40cd606cabdbe2b566d6f14a6b162c89206e9a1b/ultralytics/engine/validator.py#L92-L93" data-zh="验证代码 ↗">Validator ↗</a></p>
-<a class="link" href="references.bib" data-zh="查看 BibTeX ↗">View BibTeX ↗</a></div></section>
-<footer><span>Flash-NMS</span><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/dcc0ac74ac8b95dc1939804acce0317d-Paper-Conference.pdf" data-zh="BOE-NMS 原论文 ↗">BOE-NMS paper ↗</a><a href="https://github.com/Yuri3-xr/NMS-Bench/tree/00f60fb01df23e16d7c6fc1f1336fcc66b8a2fa5">NMS-Bench ↗</a><a href="#demo" data-zh="Hard 与 Soft 逐轮演示">Hard vs. Soft demo</a><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+<p><b>YOLOE</b><br><a class="link" href="https://github.com/THU-MIG/YOLOE/tree/40cd606cabdbe2b566d6f14a6b162c89206e9a1b">YOLOE · Real-Time Seeing Anything ↗</a><br>THU-MIG · 2025 · <a class="link" href="https://arxiv.org/pdf/2503.07465#page=5" data-i18n="pageFive">Paper, p. 5 ↗</a> · <a class="link" href="https://github.com/THU-MIG/yoloe/blob/40cd606cabdbe2b566d6f14a6b162c89206e9a1b/ultralytics/engine/validator.py#L92-L93" data-i18n="validator">Validator ↗</a></p>
+<a class="link" href="references.bib" data-i18n="bib">View BibTeX ↗</a></div></section>
+<footer><span>Flash-NMS</span><a href="https://proceedings.neurips.cc/paper_files/paper/2024/file/dcc0ac74ac8b95dc1939804acce0317d-Paper-Conference.pdf" data-i18n="boePaper">BOE-NMS paper ↗</a><a href="https://github.com/Yuri3-xr/NMS-Bench/tree/00f60fb01df23e16d7c6fc1f1336fcc66b8a2fa5">NMS-Bench ↗</a><a href="#demo" data-i18n="versus">Hard vs. Soft demo</a><a href="#top" data-i18n="backTop">Back to top ↑</a></footer>
 </div></main></body></html>

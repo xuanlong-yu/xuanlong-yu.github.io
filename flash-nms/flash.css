@@ -367,3 +367,31 @@ a.workflow img{width:100%;height:auto}
   #widthSpeedups :is(th,td){padding:8px 5px;font-size:12px}
   #widthSpeedups th:first-child{white-space:normal;min-width:0}
 }
+
+/* Project links and language picker */
+.top .lang{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 8px;margin:0;min-width:0}
+.paperAuthors a{color:var(--blue);font-weight:550}
+:is(.paperAuthors,.overline) a:hover{text-decoration:underline;text-underline-offset:3px}
+#lead{margin-top:12px}
+.buttons{flex-wrap:wrap;margin-top:20px}
+.buttons svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#repoAccess{display:block;font-size:12px;margin-top:7px;color:var(--muted)}
+.tag span{text-transform:uppercase}
+:lang(ko) :is(p,h2,h3,summary){word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .mode{width:100%;order:2}
+  .mode button{flex:1}
+  html{scroll-padding-top:145px}
+}
+@media(max-width:490px){
+  .buttons{gap:8px}
+  .buttons a{padding:9px 10px;gap:6px;font-size:13px}
+  .demoParams{flex-wrap:wrap}
+  #demoType button{white-space:normal}
+  .top .lang{padding:5px 4px}
+}
+@media(max-width:380px){
+  .top .demo{display:none}
+  .buttons a{padding:8px;font-size:12px}
+  .buttons svg{width:15px;height:15px}
+}

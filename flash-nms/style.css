@@ -115,3 +115,11 @@ article{padding:13px}.title h2{font-size:1.12rem;gap:6px}.numbers{font-size:.83r
   :host .zoom .player{overflow:auto}
   :host .rail{position:relative}
 }
+
+#phases{min-width:0;flex-wrap:wrap}
+:host(:lang(fr)) .message{min-height:105px}
+@media(max-width:360px){
+  #phases button{font-size:.65rem}
+  .keep{gap:4px}
+  .keep>div{gap:2px}
+}

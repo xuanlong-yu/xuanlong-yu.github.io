@@ -13,7 +13,7 @@
                 svg+='<rect x="'+left+'" y="50" width="'+(grid.b*1.02-2)+'" height="166" rx="5" fill="'+(seen?"#dae8ff":"#f0f4fa")+'"/>';
                 svg+='<text x="'+(left+20)+'" y="35" text-anchor="middle" font-size="15" fill="#405575">'+bin+'</text>';
             }
-            svg+='<text x="'+x+'" y="254" font-size="18" fill="#405575">'+t("坐标偏移 ", "Offset ")+(shift?"+76,800":"0")+'</text>';
+            svg+='<text x="'+x+'" y="254" font-size="18" fill="#405575">'+tr('offset')+(shift?"+76,800":"0")+'</text>';
         }
         svg += '<path d="M406 150l10-34m0 34l10-34" fill="none" stroke="#798ba0" stroke-width="2"/>';
         for (const b of [...kept.filter(o => o !== box), ...(box ? [box] : [])]) {
@@ -31,7 +31,7 @@
     const params = new URLSearchParams(location.search);
     let step = 0;
     $("wideSteps").innerHTML = steps.map((s, i) =>
-        '<button data-key="'+i+'">'+(s.box ? s.box.id+' <small>'+s.box.score.toFixed(2)+'</small>' : t("结果", "Result"))+'</button>').join("");
+        '<button data-key="'+i+'">'+(s.box ? s.box.id+' <small>'+s.box.score.toFixed(2)+'</small>' : tr('result'))+'</button>').join("");
     function draw(idx) {
         step = Math.max(0, Math.min(idx, steps.length - 1));
         const state = steps[step];
@@ -42,18 +42,18 @@
         if (state.box) {
             const {box, lo, hi, tests, keep} = state;
             const bins = lo === hi ? ""+lo : lo+"–"+hi;
-            $("wideStep").textContent = t("当前框 ", "Candidate ") + box.id + "   ·   " + t("扫描桶 ", "Scan bin ") + bins;
-            $("wideTitle").textContent = (keep ? t("保留 ", "Keep ") : t("拒绝 ", "Reject ")) + box.id;
+            $("wideStep").textContent = tr('candidate') + box.id + "   ·   " + tr('scan') + bins;
+            $("wideTitle").textContent = (keep ? tr('keep') : tr('reject')) + box.id;
             const last = tests[tests.length - 1];
             $("wideMessage").textContent = last ?
                 "IoU("+box.id+", "+last.id+") = "+last.iou.toFixed(3)+(keep ?
-                    t("，未超过 0.70。将当前框加入索引。", ". The overlap stays below 0.70. Add the box to the index.") :
-                    t("，超过 0.70。停止搜索，不把当前框加入索引。", ". The overlap exceeds 0.70. Stop the search here.")) :
-                t("访问的槽中没有保留框，直接加入索引。","The visited slots contain no retained boxes. Insert this box.");
+                    tr('insert') :
+                    tr('halt')) :
+                tr('empty');
         } else {
-            $("wideStep").textContent=t("已处理 6 个框","6 boxes processed");
-            $("wideTitle").textContent=t("保留 4 个框","4 boxes kept");
-            $("wideMessage").textContent=t("A 拒绝 B，C 拒绝 E。分桶只决定需要检查哪些框。","A rejects B and C rejects E. The grid only determines which pairs to check.");
+            $("wideStep").textContent=tr('processed');
+            $("wideTitle").textContent=tr('fourKept');
+            $("wideMessage").textContent=tr('wideResult');
         }
         plot(state);
     }
@@ -73,6 +73,10 @@
     $("wideNext").onclick = () => draw(step + 1);
     $("wideReset").onclick = () => draw(0);
     document.addEventListener("algorithm-change", () => { if (linear) show(false); });
+    document.addEventListener("language-change", () => {
+        $("wideSteps").lastElementChild.textContent = tr("result");
+        draw(step);
+    });
     const initial = Number(params.get("candidate"));
     draw(Number.isInteger(initial) ? initial : 0);
     show(params.get("demo") === "wide" && params.get("mode") !== "linear");

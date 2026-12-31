@@ -3,37 +3,37 @@
 const host = document.querySelector('nms-player');
 const root = host.attachShadow({mode:'open'});
 root.innerHTML = `
-<link rel="stylesheet" href="style.css?v=adaptive-grid-2">
+<link rel="stylesheet" href="style.css?v=lang-1">
 <div id="stage">
-<div class="player" id="player" tabindex="0" role="region" aria-label="NMS playback" data-zh-label="NMS 逐轮演示">
-<div class="rail"><div id="round" data-zh="准备分桶">Setup</div><div id="phases"></div></div>
+<div class="player" id="player" tabindex="0" role="region" aria-label="NMS playback" data-label-key="playback">
+<div class="rail"><div id="round" data-i18n="setup">Setup</div><div id="phases"></div></div>
 <div class="twins">
 <article id="hard" class="hard">
 <div class="title"><h2><i data-icon="hard"></i>Hard NMS</h2><span class="numbers"></span></div>
 <div class="graph"></div><div class="message"><strong></strong><p></p></div>
-<div class="keep"><span data-zh="保留顺序">Kept</span><div></div></div>
+<div class="keep"><span data-i18n="order">Kept</span><div></div></div>
 </article>
 <article id="soft" class="soft">
-<div class="title"><h2 data-zh="线性 Soft-NMS"><i data-icon="soft"></i>Linear Soft-NMS</h2><span class="numbers"></span></div>
+<div class="title"><h2 data-i18n="linear"><i data-icon="soft"></i>Linear Soft-NMS</h2><span class="numbers"></span></div>
 <div class="graph"></div><div class="message"><strong></strong><p></p></div>
-<div class="keep"><span data-zh="保留顺序">Kept</span><div></div></div>
+<div class="keep"><span data-i18n="order">Kept</span><div></div></div>
 </article></div>
 <div class="controls">
 <div class="transport">
-<button id="prev" aria-label="Previous step" data-zh-label="上一步" title="Previous step" data-icon="prev"></button>
-<button id="play" aria-label="Play" data-zh-label="播放"></button>
-<button id="next" aria-label="Next step" data-zh-label="下一步" title="Next step" data-icon="next"></button></div>
-<div class="scrub"><input id="seek" type="range" value="0" min="0" step="0.01" max="37.6" aria-label="Playback position" data-zh-label="播放进度"><div id="marks"></div></div>
+<button id="prev" aria-label="Previous step" data-label-key="prevStep" title="Previous step" data-icon="prev"></button>
+<button id="play" aria-label="Play" data-label-key="play"></button>
+<button id="next" aria-label="Next step" data-label-key="nextStep" title="Next step" data-icon="next"></button></div>
+<div class="scrub"><input id="seek" type="range" value="0" min="0" step="0.01" max="37.6" aria-label="Playback position" data-label-key="position"><div id="marks"></div></div>
 <div class="time"><b id="timer">00:00</b> / 00:38</div>
-<div class="tools"><button id="replay" aria-label="Restart" data-zh-label="从头重播" title="Restart" data-icon="reset"></button><label><select id="speed" aria-label="Playback speed" data-zh-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-icon="down"></i></label>
-<button id="expand" aria-label="Expand demo" data-zh-label="放大演示" title="Expand demo" data-icon="expand"></button></div>
+<div class="tools"><button id="replay" aria-label="Restart" data-label-key="replay" title="Restart" data-icon="reset"></button><label><select id="speed" aria-label="Playback speed" data-label-key="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-icon="down"></i></label>
+<button id="expand" aria-label="Expand demo" data-label-key="expand" title="Expand demo" data-icon="expand"></button></div>
 </div>
 </div>
-<div class="legend"><span data-zh="低分框中心"><i class="pts"></i>Low-score center</span><span data-zh="当前选中"><i class="key choose"></i>Selected</span><span data-zh="超过阈值"><i class="key hit"></i>Above threshold</span><span data-zh="已保留"><i class="key kept">✓</i>Kept</span></div>
+<div class="legend"><span data-i18n="low"><i class="pts"></i>Low-score center</span><span data-i18n="selected"><i class="key choose"></i>Selected</span><span data-i18n="above"><i class="key hit"></i>Above threshold</span><span data-i18n="kept"><i class="key kept">✓</i>Kept</span></div>
 </div>
-<dialog id="guide"><form method="dialog"><button data-icon="close" aria-label="Close" data-zh-label="关闭"></button></form><h2 data-zh="演示操作">Playback controls</h2><p data-zh="每种算法都从相同的 48 个同类框开始。两侧各用 8 个槽，Hard NMS 桶宽 64 像素，线性 Soft-NMS 桶宽 87 像素。A 到 F 是初始六个非空桶各自的最高分框。">Both methods start with 48 boxes of the same class. Each side uses eight slots. Hard NMS uses 64-pixel bins. Linear Soft-NMS uses 87-pixel bins. The six labeled boxes lead the six nonempty bins.</p><p data-zh="点击步骤可查看对应操作。拖动播放进度，或用上一步、下一步逐轮查看。">Select a stage, drag the timeline or use the arrow buttons to inspect each round.</p><div data-zh="播放或暂停 ">Play or pause <kbd data-zh="空格">Space</kbd></div><div data-zh="上一步 / 下一步 ">Step back / forward <kbd>← / →</kbd></div><div data-zh="退出放大或关闭说明 ">Exit or close help <kbd>Esc</kbd></div></dialog>
+<dialog id="guide"><form method="dialog"><button data-icon="close" aria-label="Close" data-label-key="close"></button></form><h2 data-i18n="guide">Playback controls</h2><p data-i18n="guideIntro">Both methods start with 48 boxes of the same class. Each side uses eight slots. Hard NMS uses 64-pixel bins. Linear Soft-NMS uses 87-pixel bins. The six labeled boxes lead the six nonempty bins.</p><p data-i18n="guideSteps">Select a stage, drag the timeline or use the arrow buttons to inspect each round.</p><div data-i18n="playPause">Play or pause <kbd data-i18n="space">Space</kbd></div><div data-i18n="step">Step back / forward <kbd>← / →</kbd></div><div data-i18n="exit">Exit or close help <kbd>Esc</kbd></div></dialog>
 `;
-translateDemo(root);
+translateLabels(root);
 const $ = id => root.getElementById(id) || document.getElementById(id);
 const header = document.querySelector("header");
 new ResizeObserver(() => host.style.setProperty("--header-height", header.offsetHeight + "px")).observe(header);
@@ -82,8 +82,8 @@ function panel(soft,r,phase,sec){
  const scan=(!done&&phase>=2),hitlist=!row?[]:row.hits.map(h=>h[0]),near=j=>scan&&((j-row.lo)&(slots-1))<=row.hi-row.lo;
  const root=$(soft?'soft':'hard');
  const cnt=root.querySelector('.numbers');
- cnt.innerHTML=done?demoText('已结束 · '+tape.length+' 轮','Done · '+tape.length+' rounds'):
-   demoText('待选','Left')+' <b>'+remaining+'</b> '+demoText('已保留','Kept')+' <b>'+nkeep+'</b>';
+ cnt.innerHTML=done?tr('finished',tape.length):
+   tr('left')+' <b>'+remaining+'</b> '+tr('kept')+' <b>'+nkeep+'</b>';
  const pattern=soft?'softDot':'hardDot';
  let s='<defs><pattern id="'+pattern+'" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".8" fill="'+col+'" opacity=".135"/></pattern></defs>';
  const columns=Math.ceil(585/width),start=42,dx=512/columns,by=87;
@@ -140,7 +140,7 @@ function panel(soft,r,phase,sec){
    const [cx,cy]=coord(items[j]);
    s+=dot(cx,cy,5.1,near(binOf(items[j]))&&hitlist.includes(j)?orange:!init&&j===chosen?col:'#567384','stroke="white" stroke-width="1.4"');
  }
- s+=text(9,328,demoText('当前','Live'),16,slate,600)+text(9,347,demoText('分数','score'),16,slate,600);
+ s+=text(9,328,tr('live'),16,slate,600)+text(9,347,tr('score'),16,slate,600);
  for(const [idx,j] of [0,1,2,5,3,4].entries()){
    const dx=80;
    let q=108+idx*dx,v=now[j],isMax=!done&&!init&&!updated&&j===chosen,change=apply&&hitlist.includes(j);
@@ -148,65 +148,37 @@ function panel(soft,r,phase,sec){
    let val=change&&soft?prev[j]+(row.after[j]-prev[j])*prog:v;
    const fill=isMax?col:change?'#fff0dc':v>0?pale:'#f8fafb',c=isMax?white:change?orange:v?col:'#93a6b1';
    s+=rect(q-dx/2+2,308,dx-4,53,fill,7);
-   if(change&&updated&&!soft){s+=mid(q,340,demoText('移除','Out'),17,red,700);continue}
+   if(change&&updated&&!soft){s+=mid(q,340,tr('out'),17,red,700);continue}
    if(!val||val<.001){s+=mid(q,340,'—',18,c,600);continue}
    s+=mid(q,327,items[j].id,17,c,650)+mid(q,351,score(val),18,c,700);
  }
  let t1='',t2='';
- if(demoEnglish){
-   if(done){
-     t1=tape.length+' kept · No boxes left';
-     t2=soft?'B and D still cleared the score cutoff.':'The first two rounds removed B and D.';
-   }else if(init){
-     t1='48 boxes · '+slots+' slots · '+width.toFixed(2)+' px per bin';
-     t2='Six labeled boxes and 42 more centers.';
-   }else if(phase===1){
-     t1='Pick '+a.id+' with the top score of '+score(prev[chosen]);
-     t2=soft&&r===3?'B still outranks F, 0.20 to 0.17.':
-        soft&&r===5?'D fell to 0.136 in round 2, still above 0.01.':
-        r===0?'A has the highest live score.':
-        r===1&&soft?'B dropped to 0.20, so C goes next.':
-        'Compare the best scores in all nonempty bins.';
-   }else if(search){
-     const span=row.hi===row.lo?'Bin '+row.lo:'Bins '+row.lo+'–'+row.hi;
-     t1=span+' · Check '+row.compared+' · Skip '+(remaining-1-row.compared);
-     t2=r<2?'IoU('+a.id+', '+items[hitlist[0]].id+') = '+score(row.hits[0][1])+', above 0.65.':
-        row.compared?'Check only overlaps above the IoU threshold.':
-        'No other candidates in this window.';
-   }else if(r<2){
-     const [j,u]=row.hits[0],id=items[j].id;
-     t1=soft?id+' · '+score(prev[j])+' × (1 − '+score(u)+') = '+score(row.after[j]):
-        'Keep '+a.id+' · Drop '+id+' and 14 other boxes';
-     t2=soft?id+' stays in play. The other 14 fall below 0.01.':
-        'IoU('+a.id+', '+id+') = '+score(u)+', above the cutoff.';
-   }else{
-     t1='Keep '+a.id+' at '+score(prev[chosen])+' · '+row.after.filter(v=>v>0).length+' left';
-     t2=row.compared?(soft?'Seven scores fall below 0.01. Drop those boxes.':
-       'Drop the 7 boxes that overlap '+a.id+' above 0.65.'):
-       r===3?'B makes the cut at 0.20. F goes next.':'D is the last pick at 0.136.';
-   }
- }else if(done){t1='共保留 '+tape.length+' 个框，候选已清空';t2=soft?'B 和 D 降分后仍达到下限，最终入选。':'B 和 D 在前两轮被移除，不再参与选框。'}
- else if(init){t1='48 个同类框 · '+slots+' 个槽 · 每桶 '+width.toFixed(2)+' 像素';t2='标出 6 个框，其余 42 个框用圆点表示。'}
- else if(phase==1){
-   t1='选中 '+a.id+'，当前最高分为 '+score(prev[chosen]);
-   t2=soft&&r===3?'B 降至 0.20，仍高于 F 的 0.17。':soft&&r===5?'D 在第 2 轮降至 0.136，仍高于下限。':r===0?'A 在所有槽中得分最高。':r===1&&soft?'B 已降至 0.20，接下来选 C。':'从非空桶里重新选出分数最高的框。';
+ if(done){
+   t1=tr('emptyQueue',tape.length);
+   t2=tr(soft?'bothSurvive':'bothRemoved');
+ }else if(init){
+   t1=tr('initial',slots,width.toFixed(2));
+   t2=tr('labeled');
+ }else if(phase===1){
+   t1=tr('pick',a.id,score(prev[chosen]));
+   t2=tr(soft&&r===3?'beatsF':soft&&r===5?'dScore':r===0?'topA':r===1&&soft?'nextC':'bestBins');
  }else if(search){
-   const span=row.hi===row.lo?'桶 '+row.lo:'桶 '+row.lo+'–'+row.hi;
-   t1='检查'+span+'　比较 '+row.compared+' 个框，跳过 '+(remaining-1-row.compared)+' 个';
-   t2=r<2?'IoU('+a.id+', '+items[hitlist[0]].id+') = '+score(row.hits[0][1])+'，超过阈值 0.65。':row.compared?'检查访问槽内的实际重叠。':'搜索范围内没有其他待选框。';
+   const span=row.hi===row.lo?row.lo:row.lo+'–'+row.hi;
+   t1=tr('checks',span,row.compared,remaining-1-row.compared);
+   t2=r<2?'IoU('+a.id+', '+items[hitlist[0]].id+') = '+score(row.hits[0][1])+tr('aboveIoU'):
+      tr(row.compared?'testOverlap':'emptyWindow');
+ }else if(r<2){
+   const [j,u]=row.hits[0],id=items[j].id;
+   t1=soft?id+' · '+score(prev[j])+' × (1 − '+score(u)+') = '+score(row.after[j]):
+      tr('remove14',a.id,id);
+   t2=soft?tr('remain14',id):'IoU('+a.id+', '+id+') = '+score(u)+tr('aboveIoU');
  }else{
-   if(r<2){
-    let [j,u]=row.hits[0],id=items[j].id;
-    t1=soft?id+' 降分　'+score(prev[j])+' × (1 − '+score(u)+') = '+score(row.after[j]):'保留 '+a.id+'，移除 '+id+' 和 14 个低分框';
-    t2=soft?id+' 继续参与选框，另 14 个框降到 0.01 以下。':id+' 与 '+a.id+' 的 IoU 为 '+score(u)+'，超过阈值就移除。';
-   }else{
-    t1='保留 '+a.id+'　'+score(prev[chosen])+'，还剩 '+row.after.filter(v=>v>0).length+' 个候选框';
-    t2=row.compared?(soft?'7 个低分框衰减到 0.01 以下，移除。':'移除与 '+a.id+' 高度重叠的 7 个低分框。'):r===3?'B 以衰减后的 0.20 入选，下一轮选 F。':'D 以衰减后的 0.136 入选，全部处理完成。';
-   }
+   t1=tr('keepAt',a.id,score(prev[chosen]),row.after.filter(v=>v>0).length);
+   t2=row.compared?tr(soft?'sevenDown':'sevenOut',a.id):tr(r===3?'nextF':'lastD');
  }
  const desc=root.querySelector('.message');
  desc.querySelector('strong').textContent=t1;desc.querySelector('p').textContent=t2;
- root.querySelector('.graph').innerHTML='<svg viewBox="0 48 566 318" role="img" aria-label="'+t1+demoText('。','. ')+t2+'">'+s+'</svg>';
+ root.querySelector('.graph').innerHTML='<svg viewBox="0 48 566 318" role="img" aria-label="'+t1+tr('stop')+t2+'">'+s+'</svg>';
  root.querySelector('.keep div').innerHTML=Array.from({length:6},(_,j)=>{
    if(j>=nkeep)return '<b>–</b>';
    const v=tape[j];
@@ -214,8 +186,8 @@ function panel(soft,r,phase,sec){
  }).join('');
 }
 let pos=0,idx=0,stamp=performance.now(),running=false,lastPaint='',zoomed=false;
-const actions=demoText(['空间分桶','选最高分','查相邻桶','更新候选','输出结果'],['Bin boxes','Pick best','Scan bins','Update','Results']);
-$('phases').innerHTML=actions.map((n,i)=>'<button data-phase="'+i+'"><i>'+icon(['bins','best','scan','adjust','done'][i],17)+'</i>'+n+'</button>').join('<em></em>');
+const actions=['phaseBins','phaseBest','phaseScan','phaseUpdate','phaseResults'];
+$('phases').innerHTML=actions.map((n,i)=>'<button data-phase="'+i+'"><i>'+icon(['bins','best','scan','adjust','done'][i],17)+'</i>'+tr(n)+'</button>').join('<em></em>');
 const phases=[...$('phases').querySelectorAll('button')];
 $('marks').innerHTML=steps.filter(z=>z.phase===1||z.phase===4).map(z=>'<i style="left:'+z.start/duration*100+'%"></i>').join('');
 function frame(t){
@@ -224,7 +196,7 @@ function frame(t){
  const key=idx+'-'+Math.floor(Math.min(sec,phase===0?2.1:.9)*22);
  if(lastPaint!==key){
    lastPaint=key;
-   $('round').textContent=phase===0?demoText('准备分桶','Setup'):phase===4?demoText('最终结果','Results'):demoText('第 '+(r+1)+' 轮','Round '+(r+1));
+   $('round').textContent=phase===0?tr('setup'):phase===4?tr('done'):tr('round',r+1);
    phases.forEach((b,i)=>{b.classList.toggle('on',i===phase);b.setAttribute('aria-pressed',i===phase)});
    panel(false,r,phase,sec);panel(true,r,phase,sec);
  }
@@ -235,7 +207,7 @@ function frame(t){
 function move(x,play=false){
  running=play;pos=Math.min(duration,Math.max(0,x));stamp=performance.now();
  $('play').innerHTML=icon(play?'pause':'play',21);
- $('play').title=play?demoText('暂停','Pause'):demoText('播放','Play');
+ $('play').title=play?tr('pause'):tr('play');
  $('play').setAttribute('aria-label',$('play').title);
  frame(pos);
  schedule();
@@ -254,7 +226,7 @@ $('expand').onclick=()=>{
  zoomed=!zoomed;document.body.classList.toggle('zoom',zoomed);
  $('stage').classList.toggle('zoom',zoomed);
  $('expand').innerHTML=icon(zoomed?'close':'expand');
- $('expand').title=zoomed?demoText('退出放大','Exit large view'):demoText('放大演示','Enlarge demo');$('expand').setAttribute('aria-label',$('expand').title);
+ $('expand').title=zoomed?tr('shrink'):tr('enlarge');$('expand').setAttribute('aria-label',$('expand').title);
  if(zoomed)$('player').scrollTop=0;
 };
 $('help').onclick=()=>{move(pos);$('guide').showModal()};
@@ -286,25 +258,14 @@ function tick(now){
  }
  schedule();
 }
-// Carry the current frame across one language switch in this tab.
-const demoResumeKey='flash-nms.demo.resume.'+location.pathname;
-$('lang').addEventListener('click',()=>{
- const state={pos,running,speed:$('speed').value,english:!demoEnglish};
- try{sessionStorage.setItem(demoResumeKey,JSON.stringify(state))}catch{/* Storage can be disabled. */}
-}, {capture:true});
-function resumeDemo(){
- let state;
- try{
-   state=JSON.parse(sessionStorage.getItem(demoResumeKey));
-   sessionStorage.removeItem(demoResumeKey);
- }catch{/* Use normal playback defaults when the browser blocks storage. */}
- if(state?.english===demoEnglish&&Number.isFinite(state.pos)){
-   if([...$('speed').options].some(o=>o.value===state.speed)) $('speed').value=state.speed;
-   move(state.pos,state.running===true);
- }else{
-   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   move(reduce?6.2:0,!reduce);
- }
-}
-resumeDemo();
+document.addEventListener('language-change',()=>{
+ translateLabels(root);
+ phases.forEach((button,i)=>button.lastChild.textContent=tr(actions[i]));
+ $('expand').title=tr(zoomed?'shrink':'expand');
+ $('expand').setAttribute('aria-label',$('expand').title);
+ lastPaint='';
+ move(pos,running);
+});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+move(reduce?6.2:0,!reduce);
 })();
