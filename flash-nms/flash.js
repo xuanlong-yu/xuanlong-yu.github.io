@@ -34,7 +34,7 @@ const cpu0="EPYC 7543";
 const number=n=>Math.round(n).toLocaleString("en-US");
 const time=n=>n.toFixed(2);
 const names={opencv:"OpenCV",boe:"BOE-NMS",flash:"Flash-NMS","opencv-adapter":"OpenCV *",greedy:"Greedy",
-    split:t("显式拆类","Split"),nominal:t("默认网格","Default"),narrow:"b / 2",wide:"2b",fewer:"S / 2",more:"2S"};
+    split:t("显式拆类","Split"),nominal:t("b（默认）","b (default)"),narrow:"b/2",wide:"2b",quarter:"b/4",eighth:"b/8",fewer:"S / 2",more:"2S"};
 const label=m=>names[m]||m;
 const tasks={
     'u-hard_tag':'NMS-Bench · Hard · Boxes + Class IDs',
@@ -45,6 +45,9 @@ const tasks={
     'deim-tag':'OV-DEIM · Boxes + Class IDs','deim-image':'OV-DEIM · Shifted Boxes','deim-class':'OV-DEIM · Class',
     other:t('其他应用 · 8 组','Other applications · 8 settings'),
     'a-hard':t('消融 · Hard 网格','Ablation · Hard grid'),
+    'widths':t('消融 · Hard 桶宽','Ablation · Hard NMS widths'),
+    'u-widths':t('消融 · Linear 桶宽','Ablation · Linear widths'),
+    'floors':t('消融 · Hard 分数下限','Ablation · Hard NMS score floor'),
     'u-tag':'NMS-Bench · Linear · Boxes + Class IDs','u-image':'NMS-Bench · Linear · Shifted Boxes','u-class':'NMS-Bench · Linear · Class',
 };
 const inputs={weighted:t('NMS-Bench · 18 组按图加权','NMS-Bench · weighted mean'),
@@ -58,6 +61,12 @@ const inputs={weighted:t('NMS-Bench · 18 组按图加权','NMS-Bench · weighte
     fcos_IOU:"FCOS · VisDrone · IoU",fcos_IOS:"FCOS · VisDrone · IoS"};
 function nameOf(tag){
     if(inputs[tag])return inputs[tag];
+    if(tag.startsWith('sweep_')){
+        const [,kind,layout]=tag.split('_');
+        const group=kind==='OVOD'?'OVOD Bench':kind==='NMS'?'NMS-Bench':
+          (kind==='0'?t('不额外过滤','No extra filter'):t('分数 ≥ ','Score ≥ ')+kind);
+        return group+' · '+(layout==='image'?'Shifted Boxes':'Boxes + Class IDs');
+    }
     if(tag.startsWith('cocoh2'))return 'H2-DETR-'+tag[6].toUpperCase()+' · '+(tag.split('_q')[1]||300);
     if(tag.startsWith('coco26'))return 'YOLO26'+tag[6]+' · '+(tag.split('_k')[1]||300);
     return tag.replace('coco_','COCO · ').replace('open-images_','Open Images · ').replace('· v','· YOLOv');
@@ -114,7 +123,9 @@ function note(k,tag){
             tag.startsWith('fcos')?'VisDrone test-dev. ':tag==='face'?'WIDER FACE (Hard). ':'DOTA-v1.0 test. ';
         return data+' '+contexts.other;
     }
-    if(k==='a-hard'&&['weighted','lvis'].includes(tag))return t('延迟与 FLOPs 越低越好。桶宽减半时两项均最低。','Lower latency and FLOPs are better. Halving the bin width minimizes both here.');
+    if(k==='floors')return t('硬 NMS，仅在计时前筛选得分。每档阈值内比较桶宽，IoU 阈值固定为 0.70。0.08 下，COCO / Open Images 的平均 mAP 分别降低 1.29 / 3.22 点。','Hard NMS at IoU 0.70. Filter scores before timing and compare widths within each score floor. At 0.08, mean post-NMS mAP drops by 1.29 points on COCO and 3.22 points on Open Images.');
+    if(k.endsWith('widths'))return t('b 由均匀间距估计。固定槽数和搜索策略，轮换四种宽度，取四轮延迟中位数。','The uniform model gives b. We rotate four widths with fixed slots and search policy, then take median latency over four passes.');
+    if(k==='a-hard')return t('b 为几何默认值，单独改变桶宽或槽数。','The geometric default is b. Only one of width or slot count changes at a time.');
     if(contexts[k])return contexts[k];
     if(k.startsWith('ovod-')||k.startsWith('deim-')){
         const info=k.startsWith('deim-')?t('OV-DEIM-S 不计入 OVOD Bench。未做 NMS 时 Fixed AP 为 29.620，两种输入在 IoU 阈值 0.85 下均为 29.937。','OV-DEIM-S is separate from OVOD Bench. Fixed AP rises from 29.620 without NMS to 29.937 with either layout at IoU threshold 0.85.'):
@@ -145,6 +156,7 @@ function draw(){
     const costs=d.t[cpu],p95=d.tail?.[cpu],heap=cpu===cpu0&&d.heap;
     const methods=Object.keys(costs).sort((a,b)=>costs[a]-costs[b]);
     const stats=[number(d.n)+t(' 张图',' images')];
+    if(d.rows!=null)stats.push((d.rows/d.n).toFixed(1)+t(' 个候选/图',' candidates/image'));
     if(d.kept!=null)stats.push(number(d.kept)+t(' 保留',' kept'));
     if(d.map!=null)stats.push((tag==='face'?'Hard AP ':'AP ')+d.map.toFixed(3));
     if(d.app)stats.push('AP '+d.app);
@@ -159,14 +171,14 @@ function draw(){
         return label(candidate,k)+' / '+label(base,k)+'   '+(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%';
     };
     const candidate=costs.flash!=null?'flash':costs.direct!=null?'direct':costs.candidate!=null?'candidate':costs.nominal!=null?'nominal':'adaptive';
-    const bases=costs.opencv!=null?['opencv','boe']:costs.split!=null?['split']:methods.filter(m=>m!==candidate).slice(-2);
-    $('finding').textContent=t('相对延迟变化  ','Latency change   ')+bases.map(base=>change(base,candidate)).join('   ·   ');
+    const bases=costs.eighth!=null?['narrow','quarter','eighth']:costs.opencv!=null?['opencv','boe']:costs.split!=null?['split']:methods.filter(m=>m!==candidate).slice(-2);
+    $('finding').textContent=t('相对延迟变化  ','Latency change   ')+bases.map(base=>costs.eighth!=null?change(candidate,base):change(base,candidate)).join('   ·   ');
     $('context').textContent=note(k,tag)+(heap?t(' 内存为 EPYC 独立测量的单图 C++ 堆分配峰值均值，含新分配的输出，不含输入缓存。',' EPYC mean per-image peak of live C++ heap allocations, including new outputs and excluding preloaded inputs.'): '');
     const series=(key,r)=>[key,...methods.map(m=>r?.[m]!=null?time(r[m]):'—')];
     grid('compare',['CPU',...methods.map(m=>label(m,k))],Object.entries(d.t).map(([c,r])=>series(c,r)));
     const columns=[...new Set(Object.values(items).flatMap(entry=>Object.keys(entry.f)))];
     grid('allinputs',[t('输入','Input'),...columns.map(m=>label(m,k))],order(items).map(tag=>[nameOf(tag),...columns.map(m=>items[tag].t[cpu]?.[m]!=null?time(items[tag].t[cpu][m]):'—')]));
-    const file=k==='a-hard'?'ablation':'summary';
+    const file=k.endsWith('widths')?'widths':k==='floors'?'score-floor':k==='a-hard'?'ablation':'summary';
     $('csv').href='results/fixed/'+file+'.csv';
     $('permalink').href=view().href;
 }

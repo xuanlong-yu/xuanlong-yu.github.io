@@ -8,15 +8,15 @@
 <meta name="description" content="Explore dynamic center binning for hard NMS and linear Soft-NMS. Compare Flash-NMS with OpenCV and BOE-NMS on five CPUs.">
 <link rel="canonical" href="https://xuanlong-yu.github.io/flash-nms/">
 <link rel="icon" href="symbol.svg">
-<link rel="stylesheet" href="report.css?v=adaptive-grid-2">
-<link rel="stylesheet" href="flash.css?v=title-2">
-<link rel="preload" as="style" href="style.css?v=adaptive-grid-2">
-<script defer src="data.js?v=adaptive-grid-2"></script>
-<script defer src="metrics.js?v=summary-1"></script>
-<script defer src="flash.js?v=summary-1"></script>
-<script defer src="demo-lang.js?v=adaptive-grid-2"></script>
-<script defer src="app.js?v=adaptive-grid-2"></script>
-<script defer src="dispatch.js?v=adaptive-grid-2"></script>
+<link rel="stylesheet" href="report.css?v=width-study-2">
+<link rel="stylesheet" href="flash.css?v=width-study-2">
+<link rel="preload" as="style" href="style.css?v=width-study-2">
+<script defer src="data.js?v=width-study-2"></script>
+<script defer src="metrics.js?v=width-study-2"></script>
+<script defer src="flash.js?v=width-study-2"></script>
+<script defer src="demo-lang.js?v=width-study-2"></script>
+<script defer src="app.js?v=width-study-2"></script>
+<script defer src="dispatch.js?v=width-study-2"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -104,6 +104,7 @@
 <p class="note" data-zh="示例中 12 个框按分数排序，宽度均为 80。移动滑块可重算桶宽、槽数和搜索方向。蓝色是访问范围，绿色是待测中心。">Twelve ranked boxes have width 80. Move the slider to recompute width, slots and direction. Blue marks visited slots and green marks centers to test.</p>
 </figure>
 <ol>
+<li><h3 data-zh="从平均间距估计桶宽">Estimate the bin width</h3><p data-zh="均匀间距假设给出 b = min(W, √(Wp))。W 是平均窗口长度，p 是平均间距。硬 NMS 与 Linear Soft-NMS 都使用这一默认宽度。">With mean window length W and spacing p, the uniform model gives b = min(W, √(Wp)). Hard NMS and Linear Soft-NMS share this default.</p></li>
 <li><h3 data-zh="按中心位置入桶">Index centers</h3><p data-zh="以左右端点之和表示两倍中心，保留奇数宽度的半像素。每次选框最多访问每个槽位一次。">Use the sum of the left and right edges to preserve half pixels. Scan each ring slot at most once per selection.</p></li>
 <li><h3 data-zh="按分数选框，缩小搜索范围">Bound the search</h3><p data-zh="横向投影的 IoU 给出二维 IoU 的上界。当前框宽为 w、阈值为 t 时，可能超过阈值的框必须满足下式。">Horizontal projection IoU bounds 2D IoU. For a selected box of width w and a threshold t, an IoU above the threshold requires the following inequality.</p><code>2 |cₓ(A) − cₓ(B)| &lt; w (1 − t) / t</code></li>
 <li id="decision"><h3 data-zh="用精确 IoU 判断">Apply exact greedy suppression</h3><p data-zh="窗口向外放宽，只有 IoU 严格大于阈值才抑制。返回按贪心顺序排列的原始下标。">Pad the interval outwards. Suppress only when IoU strictly exceeds the threshold. Return original indices in greedy order.</p></li>
@@ -116,16 +117,29 @@
 <label><input id="sameClass" type="checkbox" checked> <span data-zh="A 和 B 同类">A and B share a class</span></label></div>
 <div><code id="idApi">flash::batched_nms(rows, labels, 0.7f)</code><strong id="idOrder" aria-live="polite"></strong><p id="idReason"></p></div></div>
 <h3 data-zh="全局选择，局部搜索">Global selection and local search</h3>
-<a class="workflow" href="flash-nms.svg?v=title-1"><img src="flash-nms.svg?v=title-1" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
+<a class="workflow" href="flash-nms.svg?v=width-study-2"><img src="flash-nms.svg?v=width-study-2" alt="Shifted Boxes and Boxes + Class IDs, center bins and greedy selection"></a>
 <p class="note hardOnly" data-zh="Hard 和 Linear 共用中心分桶和标签寻址。已排序的多类 Hard 可以只搜索已保留的框。">Hard and Linear share center bins and label lookup. Ranked multiclass hard NMS can search only earlier winners.</p>
 </section>
 <section id="cpu" aria-labelledby="cpuTitle">
 <div class="tag">02 &nbsp; / &nbsp; RESULTS</div>
 <h2 id="cpuTitle" data-zh="同一输入，五个平台">One input, five CPUs</h2>
 <p data-zh="选择实验和输入查看每种方法。每图延迟取各轮平均值的中位数。FLOPs 由独立计数程序估算，各平台共用。">Choose an experiment and an input. Latency is the median of pass means per image. FLOPs are estimated in a separate replay and shared across CPUs.</p>
-<a class="workflow hardOnly" href="speedup.svg?v=teal-4"><img src="speedup.svg?v=teal-4" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
+<a class="workflow hardOnly" href="speedup.svg?v=width-study-2"><img src="speedup.svg?v=width-study-2" loading="lazy" alt="Mean hard NMS latency across five CPUs for OpenCV, BOE-NMS and Flash-NMS"></a>
 <p class="note hardOnly" data-zh="柱高为五款 CPU 的单图平均延迟（µs），竖线表示最小值到最大值。两图使用相同的对数刻度。">Bars show the arithmetic mean latency in µs per image across five CPUs. Whiskers span the minimum and maximum. Both panels use the same logarithmic scale.</p>
 <p class="note linearOnly" data-zh="NMS-Bench 的线性 Soft-NMS 使用 IoU 阈值 0.70 和分数下限 0.08。">Linear Soft-NMS on NMS-Bench uses an IoU threshold of 0.70 and a score threshold of 0.08.</p>
+<details class="explain" id="widths"><summary data-zh="桶宽消融 · 三款 CPU、两种输入布局">Bin width ablation · three CPUs and two layouts</summary>
+<p class="note" data-zh="12 组硬 NMS 对比中，半宽有 8 组最快，另外 4 组与最快值相差不到 1.7%。6 组 Linear Soft-NMS 都是原宽最快。两种算法都保留几何默认宽度 b。12 组硬 NMS 中，b、b/2 和 b/4 均快于主实验中的 BOE-NMS 和 OpenCV。">Half width wins eight of twelve hard NMS comparisons and stays within 1.7% of the fastest width in the other four. Linear Soft-NMS favors the reference width in all six comparisons. Both rules retain the geometric default b. In the 12 hard NMS comparisons, b, b/2 and b/4 all beat the separately timed BOE-NMS and OpenCV baselines.</p>
+<a class="workflow" href="bin-width.svg"><img src="bin-width.svg" loading="lazy" alt="Latency relative to the uniform model across four widths"></a>
+<p class="note" data-zh="与 Linear Soft-NMS 一样，硬 NMS 也采用 0.08 的分数下限后，平均每图候选从 1,005 减少到 87。半宽的优势在 EPYC 上缩小，在 M4 上反转。">Applying the same 0.08 score floor as Linear Soft-NMS reduces the hard NMS input from 1,005 to 87 candidates per image on average. The half-width advantage shrinks on EPYC and reverses on M4.</p>
+<a class="workflow" href="score-floor.svg"><img src="score-floor.svg" loading="lazy" alt="Half-width latency with and without the 0.08 score floor"></a>
+<p class="note" data-zh="硬 NMS 后的 mAP 按工作负载等权平均。两种布局保留三位小数后相同。主实验使用原始输入，0.01 只补测精度。">Post-NMS mAP gives each workload equal weight. Both layouts agree to three decimals. The main comparison uses the original input. We report only accuracy for 0.01.</p>
+<div class="sheet"><table><thead><tr><th data-zh="工作负载">Workloads</th><th data-zh="原始输入">Original</th><th>0.01</th><th>0.08</th></tr></thead><tbody>
+<tr><th scope="row">COCO (13)</th><td>44.083</td><td>43.934</td><td>42.794</td></tr>
+<tr><th scope="row">Open Images (5)</th><td>29.752</td><td>29.315</td><td>26.531</td></tr>
+<tr><th scope="row" data-zh="全部 18 组">All 18</th><td>40.102</td><td>39.873</td><td>38.277</td></tr>
+</tbody></table></div>
+<a class="link" href="results/fixed/score-accuracy.csv" data-zh="逐项查看 NMS 后的 mAP ↓">Post-NMS mAP by workload ↓</a>
+</details>
 <div class="filters">
 <label><span data-zh="实验">Experiment</span><select id="experiment"></select></label>
 <label><span data-zh="输入">Input</span><select id="workload"></select></label>
@@ -149,7 +163,7 @@
 <p class="note" data-zh="计时从缓存的候选框开始，每张图使用单线程，不含推理、磁盘读取和验证。标量 FLOPs 不含整数运算、排序、分支或访存，无法直接推断功耗或能耗。">We replay cached predictions on one thread per image, excluding inference, I/O and validation. Scalar FLOP estimates omit integer arithmetic, sorting, branches and memory traffic. They do not measure power or energy.</p>
 <div class="downloadRow" id="resources"><a class="link" href="summaries.zip" download data-zh="下载汇总 CSV 和指标说明 ↓">Download summary CSVs and definitions ↓</a></div>
 <p class="note" data-zh="以下 GitHub 链接需要相应的仓库访问权限。">The following GitHub links require repository access.</p>
-<div class="downloadRow"><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" data-zh="代码 ↗">Code ↗</a><a class="link" href="https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference/blob/main/main.pdf" data-zh="论文 PDF ↗">Paper PDF ↗</a><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS/blob/main/LICENSE.md" data-zh="许可协议 ↗">License ↗</a>
+<div class="downloadRow"><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS" data-zh="代码 ↗">Code ↗</a><a class="link" href="https://github.com/xuanlongORZ/Flash-NMS-with-Dynamic-Center-Bins-for-CPU-Inference2/blob/main/main.pdf" data-zh="论文 PDF ↗">Paper PDF ↗</a><a class="link" href="https://github.com/Intellindust-AI-Lab/Flash-NMS/blob/main/LICENSE.md" data-zh="许可协议 ↗">License ↗</a>
 </div></section>
 <section id="references"><div class="tag">04 &nbsp; / &nbsp; REFERENCES</div>
 <h2 data-zh="参考文献">References</h2>
